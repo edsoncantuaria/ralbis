@@ -1,0 +1,1 @@
+{"compilerOptions":{"outDir":"dist-server","rootDir":"src/server","types":["node","express"]},"extends":"./tsconfig.json","include":["src/server/**/*.ts"]}
