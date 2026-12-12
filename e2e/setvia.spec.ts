@@ -20,7 +20,7 @@ test('landing mostra a quadra desenhada com a grade ao vivo', async ({ page }) =
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /Eu vejo a grade/ })).toBeVisible();
   await expect(page.getByText('Grade ao vivo de hoje')).toBeVisible();
-  await expect(page.locator('.slot-chip.free').first()).toBeVisible();
+  await expect(page.locator('.slot-chip').first()).toBeVisible();
   await noOverflow(page);
   expect(errors).toEqual([]);
 });

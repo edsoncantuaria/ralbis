@@ -51,7 +51,7 @@ async function login(page, email, password) {
 for (const width of [1440, 390]) {
   await shot('landing', width, async (page) => {
     await page.goto(`http://127.0.0.1:${port}/`);
-    await page.locator('.slot-chip.free').first().waitFor();
+    await page.locator('.slot-chip').first().waitFor();
   });
   await shot('grade', width, async (page) => {
     await login(page, 'jogador@setvia.example', 'setvia-jogador-2026');
