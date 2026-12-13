@@ -57,9 +57,11 @@ test('dono vê clube, quadras com foto e relatórios', async ({ page }) => {
 
 test('mensalista e troca de idioma', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'EN', exact: true }).click();
+  await page.getByRole('button', { name: 'Idioma: Português' }).click();
+  await page.getByRole('option', { name: 'English' }).click();
   await expect(page.getByRole('heading', { name: /I see the grid/ })).toBeVisible();
-  await page.getByRole('button', { name: 'PT', exact: true }).click();
+  await page.getByRole('button', { name: 'Language: English' }).click();
+  await page.getByRole('option', { name: 'Português' }).click();
   await page.getByRole('button', { name: 'Quero reservar meu horário' }).click();
   await page.getByRole('button', { name: 'Mensalista' }).click();
   await expect(page.getByRole('heading', { name: /Viro mensalista/ })).toBeVisible();
