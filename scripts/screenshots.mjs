@@ -41,10 +41,10 @@ async function shot(name, width, setup) {
 
 async function login(page, email, password) {
   await page.goto(`http://127.0.0.1:${port}/`);
-  await page.getByRole('button', { name: 'Entro na minha conta' }).first().click();
-  await page.getByLabel('Meu e-mail').fill(email);
-  await page.getByLabel('Minha senha').fill(password);
-  await page.locator('.modal').getByRole('button', { name: 'Entro na minha conta' }).click();
+  await page.getByRole('button', { name: 'Entrar', exact: true }).first().click();
+  await page.getByLabel('E-mail', { exact: true }).fill(email);
+  await page.getByLabel('Senha', { exact: true }).fill(password);
+  await page.locator('.modal').getByRole('button', { name: 'Entrar', exact: true }).click();
   await page.waitForTimeout(800);
 }
 
@@ -60,7 +60,7 @@ for (const width of [1440, 390]) {
   });
   await shot('clube', width, async (page) => {
     await login(page, 'dono@setvia.example', 'setvia-dono-2026');
-    await page.getByText('Minhas quadras').scrollIntoViewIfNeeded();
+    await page.getByRole('tab', { name: 'Quadras' }).click();
   });
   await shot('relatorios', width, async (page) => {
     await login(page, 'dono@setvia.example', 'setvia-dono-2026');

@@ -22,6 +22,10 @@ test('landing mostra a quadra desenhada com a grade ao vivo', async ({ page }) =
   await expect(page.getByText('Grade ao vivo de hoje')).toBeVisible();
   await expect(page.locator('.slot-chip').first()).toBeVisible();
   await noOverflow(page);
+  // tocar num horario da landing abre a grade com ele pre-selecionado, sem legenda permanente
+  await page.locator('.slot-chip:not([disabled])').first().click();
+  await expect(page.locator('.slot.selected')).toBeVisible();
+  await expect(page.locator('.legend')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -50,8 +54,23 @@ test('jogador reserva, paga no Pix e vê nas reservas', async ({ page }) => {
 test('dono vê clube, quadras com foto e relatórios', async ({ page }) => {
   await login(page, 'dono@setvia.example', 'setvia-dono-2026');
   await expect(page.getByRole('heading', { name: 'Atualizar clube' })).toBeVisible();
-  await expect(page.getByText('Quadras', { exact: true })).toBeVisible();
+  // fila de notificacoes virou badge de SMTP no topo, sem secao propria
+  await expect(page.getByText(/SMTP não configurado/)).toBeVisible();
+  await expect(page.getByText('Fila de e-mails')).toHaveCount(0);
+  // admin em abas: quadras, reservas e mensalista
+  await page.getByRole('tab', { name: 'Quadras' }).click();
   await expect(page.locator('.court-card img').first()).toBeVisible();
+  // bloqueio novo abre em modal, a secao mostra so a lista
+  await page.getByRole('button', { name: /^Ações / }).first().click();
+  await page.getByRole('menuitem', { name: 'Bloqueios de manutenção' }).click();
+  await expect(page.getByRole('heading', { name: /Bloqueios de manutenção/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Bloquear período' }).click();
+  await expect(page.getByRole('dialog', { name: 'Bloquear período' })).toBeVisible();
+  await page.getByRole('dialog', { name: 'Bloquear período' }).getByRole('button', { name: 'Voltar' }).click();
+  await page.getByRole('tab', { name: 'Reservas' }).click();
+  await expect(page.getByRole('heading', { name: /Reservas do dia/ })).toBeVisible();
+  await page.getByRole('tab', { name: 'Mensalista' }).click();
+  await expect(page.getByRole('heading', { name: 'Mensalista', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Relatórios' }).click();
   await expect(page.getByRole('heading', { name: 'Ocupação e receita' })).toBeVisible();
   await expect(page.getByText('Baixar CSV')).toBeVisible();
