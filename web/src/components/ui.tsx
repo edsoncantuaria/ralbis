@@ -41,9 +41,37 @@ export function Modal({ lang, title, onClose, children }: {
   );
 }
 
-export function Toast({ message }: { message: string | null }) {
+export interface ToastState { message: string; actionLabel?: string; action?: () => void }
+export function Toast({ message }: { message: ToastState | null }) {
   if (!message) return null;
-  return <div class="toast" role="status">{message}</div>;
+  return (
+    <div class="toast" role="status">
+      <span>{message.message}</span>
+      {message.actionLabel && message.action && (
+        <button type="button" class="toast-action" onClick={message.action}>{message.actionLabel}</button>
+      )}
+    </div>
+  );
+}
+
+export function Menu({ label, items }: {
+  label: string; items: Array<{ label: string; onClick: () => void; danger?: boolean }>;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <span class="menu-wrap">
+      <button type="button" class="btn ghost small" aria-haspopup="menu" aria-expanded={open}
+        aria-label={label} onClick={() => setOpen(!open)}>…</button>
+      {open && (
+        <span class="menu-pop" role="menu">
+          {items.map((item) => (
+            <button key={item.label} type="button" role="menuitem" class={item.danger ? 'danger' : ''}
+              onClick={() => { setOpen(false); item.onClick(); }}>{item.label}</button>
+          ))}
+        </span>
+      )}
+    </span>
+  );
 }
 
 export interface Option { value: string; label: string }

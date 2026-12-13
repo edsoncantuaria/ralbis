@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'preact/hooks';
 import { api, type User } from '../lib/api';
 import { t, type Lang } from '../lib/i18n';
 import { LanguagePicker } from './LanguagePicker';
-import { Toast } from './ui';
+import { Toast, type ToastState } from './ui';
 import { AuthModal } from './Auth';
 import { Grade, LandingBoard } from './Grid';
 import { Mine } from './Mine';
@@ -18,11 +18,11 @@ export default function App() {
   const [view, setView] = useState<View>('landing');
   const [auth, setAuth] = useState<'login' | 'register' | 'reset' | null>(null);
   const [resetToken, setResetToken] = useState<string | undefined>(undefined);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<ToastState | null>(null);
 
-  const toast = useCallback((message: string) => {
-    setToastMessage(message);
-    window.setTimeout(() => setToastMessage(null), 4200);
+  const toast = useCallback((message: string, action?: { label: string; run: () => void }) => {
+    setToastMessage({ message, actionLabel: action?.label, action: action?.run });
+    window.setTimeout(() => setToastMessage(null), 6000);
   }, []);
 
   useEffect(() => {

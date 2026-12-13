@@ -30,7 +30,10 @@ test('jogador reserva, paga no Pix e vê em minhas reservas', async ({ page }) =
   await expect(page.getByRole('heading', { name: /Grade/ })).toBeVisible();
   await page.getByRole('button', { name: 'Amanhã' }).click();
   await page.waitForTimeout(500);
+  await expect(page.locator('.chip-filter.active')).toBeVisible();
+  await expect(page.locator('.slot.free').first()).not.toContainText('R$');
   await page.locator('.slot.free').first().click();
+  await expect(page.getByText(/recebo tudo de volta/)).toBeVisible();
   await page.getByRole('button', { name: 'Confirmo minha reserva' }).click();
   await expect(page.getByText(/código de check-in é/)).toBeVisible();
   await page.getByRole('button', { name: 'Pago agora' }).click();
