@@ -4,7 +4,7 @@ import { t, type Lang } from '../lib/i18n';
 import { LanguagePicker } from './LanguagePicker';
 import { Toast, type ToastState } from './ui';
 import { AuthModal } from './Auth';
-import { Grade, LandingBoard } from './Grid';
+import { Grade, LandingBoard, type SlotPick } from './Grid';
 import { Mine } from './Mine';
 import { Plans } from './Plans';
 import { Admin } from './Admin';
@@ -19,6 +19,7 @@ export default function App() {
   const [auth, setAuth] = useState<'login' | 'register' | 'reset' | null>(null);
   const [resetToken, setResetToken] = useState<string | undefined>(undefined);
   const [toastMessage, setToastMessage] = useState<ToastState | null>(null);
+  const [pick, setPick] = useState<SlotPick | null>(null);
 
   const toast = useCallback((message: string, action?: { label: string; run: () => void }) => {
     setToastMessage({ message, actionLabel: action?.label, action: action?.run });
@@ -85,7 +86,7 @@ export default function App() {
           </div>
         </section>
         <section class="court-board">
-          <LandingBoard lang={lang} onBook={() => setView('grade')} />
+          <LandingBoard lang={lang} onBook={(slot) => { setPick(slot); setView('grade'); }} />
         </section>
         <footer class="landing-foot">
           <span>{t(lang, 'footer')}</span>
@@ -125,7 +126,7 @@ export default function App() {
       <main class="app-main">
         {view === 'grade' && (
           <Grade lang={lang} user={user} toast={toast} requireAuth={requireAuth}
-            goMine={() => setView('mine')} />
+            goMine={() => setView('mine')} initial={pick} />
         )}
         {view === 'mine' && user && <Mine lang={lang} toast={toast} />}
         {view === 'plans' && (

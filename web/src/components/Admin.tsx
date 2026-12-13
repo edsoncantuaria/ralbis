@@ -27,6 +27,8 @@ export function Admin({ lang, toast }: { lang: Lang; toast: (message: string) =>
   const [queue, setQueue] = useState<{ totals: Array<{ status: string; total: number }>; smtpConfigured: boolean } | null>(null);
   const [removing, setRemoving] = useState<Court | null>(null);
   const [planOpen, setPlanOpen] = useState(false);
+  const [blockOpen, setBlockOpen] = useState(false);
+  const [tab, setTab] = useState<'club' | 'courts' | 'bookings' | 'plans'>('club');
   const [error, setError] = useState<string | null>(null);
   const courts = useCourts(clubId);
   const club = clubs.find((item) => item.id === clubId) ?? null;
@@ -103,6 +105,7 @@ export function Admin({ lang, toast }: { lang: Lang; toast: (message: string) =>
     });
     const data = await api<{ blocks: Block[] }>(`/api/courts/${blockCourt}/blocks`);
     setBlocks(data.blocks);
+    setBlockOpen(false);
     toast(t(lang, 'save'));
   });
 
@@ -110,17 +113,10 @@ export function Admin({ lang, toast }: { lang: Lang; toast: (message: string) =>
     value: String(hour), label: `${String(hour).padStart(2, '0')}:00`,
   }));
 
-  return (
-    <>
-      {error && <div class="error-box" role="alert">{error}</div>}
-      <section class="panel">
-        <h2>{club ? t(lang, 'editClub') : t(lang, 'newClub')}</h2>
-        {!!clubs.length && (
-          <Select label={t(lang, 'chooseClub')} value={String(clubId ?? '')}
-            onChange={(value) => setClubId(Number(value))}
-            options={clubs.map((item) => ({ value: String(item.id), label: item.name }))} />
-        )}
-        <div class="row">
+  const clubPanel = (
+    <section class="panel">
+      <h2>{club ? t(lang, 'editClub') : t(lang, 'newClub')}</h2>
+      <div class="row">
           <Field label={t(lang, 'clubName')}>
             <input value={clubForm.name ?? ''} onInput={(e) => setClubForm({ ...clubForm, name: (e.target as HTMLInputElement).value })} />
           </Field>
@@ -141,11 +137,43 @@ export function Admin({ lang, toast }: { lang: Lang; toast: (message: string) =>
           <FileField lang={lang} label={t(lang, 'clubLogo')} value={clubForm.logo ?? null}
             onChange={(logo) => setClubForm({ ...clubForm, logo })} />
         </div>
-        <button class="btn" type="button" onClick={saveClub}>{club ? t(lang, 'editClub') : t(lang, 'newClub')}</button>
-      </section>
+      <button class="btn" type="button" onClick={saveClub}>{club ? t(lang, 'editClub') : t(lang, 'newClub')}</button>
+    </section>
+  );
 
+  const tabs = [
+    { id: 'club', label: t(lang, 'clubTitle') },
+    { id: 'courts', label: t(lang, 'courtsTitle') },
+    { id: 'bookings', label: t(lang, 'bookingsTab') },
+    { id: 'plans', label: t(lang, 'plansTitle') },
+  ] as const;
+
+  return (
+    <>
+      {error && <div class="error-box" role="alert">{error}</div>}
+      {!!clubs.length && (
+        <div class="admin-top">
+          <Select label={t(lang, 'chooseClub')} value={String(clubId ?? '')}
+            onChange={(value) => setClubId(Number(value))}
+            options={clubs.map((item) => ({ value: String(item.id), label: item.name }))} />
+          {queue && !queue.smtpConfigured && (
+            <span class="badge warn">⚠ {t(lang, 'smtpOff')}</span>
+          )}
+        </div>
+      )}
+      {!club && clubPanel}
       {club && (
         <>
+          <div class="admin-tabs" role="tablist" aria-label={t(lang, 'clubTitle')}>
+            {tabs.map((item) => (
+              <button key={item.id} type="button" role="tab" aria-selected={tab === item.id}
+                class={tab === item.id ? 'admin-tab active' : 'admin-tab'}
+                onClick={() => setTab(item.id)}>{item.label}</button>
+            ))}
+          </div>
+          {tab === 'club' && clubPanel}
+          {tab === 'courts' && (
+          <>
           <section class="panel">
             <h2>{t(lang, 'courtsTitle')}</h2>
             <div class="court-cards">
@@ -188,21 +216,15 @@ export function Admin({ lang, toast }: { lang: Lang; toast: (message: string) =>
                   })}>{t(lang, 'remove')}</button>
                 </p>
               ))}
-              <div class="row">
-                <DateField lang={lang} label={t(lang, 'chooseDay')} value={blockForm.date}
-                  onChange={(date) => setBlockForm({ ...blockForm, date })} />
-                <Select label={t(lang, 'blockStart')} value={blockForm.start}
-                  onChange={(start) => setBlockForm({ ...blockForm, start })} options={hourOptions} />
-                <Select label={t(lang, 'blockEnd')} value={blockForm.end}
-                  onChange={(end) => setBlockForm({ ...blockForm, end })} options={hourOptions} />
-                <Field label={t(lang, 'blockReason')}>
-                  <input value={blockForm.reason} onInput={(e) => setBlockForm({ ...blockForm, reason: (e.target as HTMLInputElement).value })} />
-                </Field>
-              </div>
-              <button class="btn" type="button" onClick={saveBlock}>{t(lang, 'newBlock')}</button>
+              <p style={{ marginTop: 14 }}>
+                <button class="btn" type="button" onClick={() => setBlockOpen(true)}>{t(lang, 'newBlock')}</button>
+              </p>
             </section>
           )}
+          </>
+          )}
 
+          {tab === 'bookings' && (
           <section class="panel">
             <h2>{t(lang, 'dayBookings')}</h2>
             <DateField lang={lang} label={t(lang, 'chooseDay')} value={day} onChange={setDay} />
@@ -245,7 +267,9 @@ export function Admin({ lang, toast }: { lang: Lang; toast: (message: string) =>
               </table>
             )}
           </section>
+          )}
 
+          {tab === 'plans' && (
           <section class="panel">
             <h2>{t(lang, 'plansTitle')}</h2>
             {plans.map((plan) => (
@@ -292,15 +316,30 @@ export function Admin({ lang, toast }: { lang: Lang; toast: (message: string) =>
             {members.map((member) => (
               <p key={member.id}><strong>{member.name}</strong> · {member.email} · {member.planName} · {member.status}</p>
             ))}
-            {queue && (
-              <>
-                <h3>{t(lang, 'queueTitle')}</h3>
-                {!queue.smtpConfigured && <p class="muted">{t(lang, 'smtpOff')}</p>}
-                <p>{queue.totals.map((row) => `${row.status}: ${row.total}`).join(' · ') || '—'}</p>
-              </>
-            )}
           </section>
+          )}
         </>
+      )}
+
+      {blockOpen && blockCourt && (
+        <Modal lang={lang} title={t(lang, 'newBlock')} onClose={() => setBlockOpen(false)}>
+          {error && <div class="error-box" role="alert">{error}</div>}
+          <div class="row">
+            <DateField lang={lang} label={t(lang, 'chooseDay')} value={blockForm.date}
+              onChange={(date) => setBlockForm({ ...blockForm, date })} />
+            <Select label={t(lang, 'blockStart')} value={blockForm.start}
+              onChange={(start) => setBlockForm({ ...blockForm, start })} options={hourOptions} />
+            <Select label={t(lang, 'blockEnd')} value={blockForm.end}
+              onChange={(end) => setBlockForm({ ...blockForm, end })} options={hourOptions} />
+            <Field label={t(lang, 'blockReason')}>
+              <input value={blockForm.reason} onInput={(e) => setBlockForm({ ...blockForm, reason: (e.target as HTMLInputElement).value })} />
+            </Field>
+          </div>
+          <div class="modal-actions">
+            <button class="btn" type="button" onClick={saveBlock}>{t(lang, 'newBlock')}</button>
+            <button class="btn ghost" type="button" onClick={() => setBlockOpen(false)}>{t(lang, 'cancelAction')}</button>
+          </div>
+        </Modal>
       )}
 
       {courtForm && (

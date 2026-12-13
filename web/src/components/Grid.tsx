@@ -43,6 +43,12 @@ export function useSlots(courtId: number | null, date: string, clubId: number | 
   return { slots, reload };
 }
 
+export interface SlotPick { clubId: number; courtId: number; startsAt: string }
+
+function gridInfo(lang: Lang): string {
+  return `${t(lang, 'infoGrid')} ✓ ${t(lang, 'free')} · ✕ ${t(lang, 'booked')} · ▦ ${t(lang, 'blocked')}.`;
+}
+
 function slotLabel(lang: Lang, slot: Slot): string {
   if (slot.status === 'free') return `✓ ${t(lang, 'free')}`;
   if (slot.status === 'booked') return `✕ ${t(lang, 'booked')}`;
@@ -50,7 +56,7 @@ function slotLabel(lang: Lang, slot: Slot): string {
   return `· ${t(lang, 'past')}`;
 }
 
-export function LandingBoard({ lang, onBook }: { lang: Lang; onBook: () => void }) {
+export function LandingBoard({ lang, onBook }: { lang: Lang; onBook: (pick: SlotPick) => void }) {
   const clubs = useClubs();
   const club = clubs[0] ?? null;
   const courts = useCourts(club?.id ?? null);
@@ -59,7 +65,7 @@ export function LandingBoard({ lang, onBook }: { lang: Lang; onBook: () => void 
   if (!club) return <p>{t(lang, 'emptyClubs')}</p>;
   return (
     <div class="court-frame">
-      <h2>{t(lang, 'liveGrid')} <Info lang={lang} text={t(lang, 'infoGrid')} /></h2>
+      <h2>{t(lang, 'liveGrid')} <Info lang={lang} text={gridInfo(lang)} /></h2>
       <div class="landing-club">
         {club.photo && <img src={club.photo} alt={club.name} />}
         <div>
@@ -71,7 +77,8 @@ export function LandingBoard({ lang, onBook }: { lang: Lang; onBook: () => void 
       <div class="slot-strip">
         {slots.map((slot) => (
           <button key={slot.startsAt} type="button" class={`slot-chip ${slot.status}`}
-            disabled={slot.status === 'past'} onClick={onBook}
+            disabled={slot.status === 'past' || !court}
+            onClick={() => court && onBook({ clubId: club.id, courtId: court.id, startsAt: slot.startsAt })}
             aria-label={`${slot.label} ${slotLabel(lang, slot)}`}>
             {slot.label}<small>{slotLabel(lang, slot)}</small>
           </button>
@@ -81,17 +88,19 @@ export function LandingBoard({ lang, onBook }: { lang: Lang; onBook: () => void 
   );
 }
 
-export function Grade({ lang, user, toast, requireAuth, goMine }: {
+export function Grade({ lang, user, toast, requireAuth, goMine, initial }: {
   lang: Lang;
   user: User | null;
   toast: (message: string, action?: { label: string; run: () => void }) => void;
   requireAuth: () => void;
   goMine: () => void;
+  initial?: SlotPick | null;
 }) {
   const clubs = useClubs();
-  const [clubId, setClubId] = useState<number | null>(null);
-  const [courtId, setCourtId] = useState<number | null>(null);
-  const [date, setDate] = useState(todayIso());
+  const [clubId, setClubId] = useState<number | null>(initial?.clubId ?? null);
+  const [courtId, setCourtId] = useState<number | null>(initial?.courtId ?? null);
+  const [date, setDate] = useState(initial ? initial.startsAt.slice(0, 10) : todayIso());
+  const [selected, setSelected] = useState<string | null>(initial?.startsAt ?? null);
   const [picked, setPicked] = useState<Slot | null>(null);
   const [weeks, setWeeks] = useState('1');
   const [error, setError] = useState<string | null>(null);
@@ -147,14 +156,15 @@ export function Grade({ lang, user, toast, requireAuth, goMine }: {
   return (
     <section class="panel">
       <div class="grade-head">
-        <h2>{t(lang, 'navGrid')} <Info lang={lang} text={t(lang, 'infoGrid')} /></h2>
+        <h2>{t(lang, 'navGrid')} <Info lang={lang} text={gridInfo(lang)} /></h2>
         <span class="spacer" />
         <span class="muted num">{slots.filter((slot) => slot.status === 'free').length} {t(lang, 'freeSlots')}</span>
         <button class="btn" type="button" disabled={!slots.some((slot) => slot.status === 'free')}
           onClick={() => {
-            const first = slots.find((slot) => slot.status === 'free');
-            if (!first) return;
-            if (!user) requireAuth(); else setPicked(first);
+            const chosen = slots.find((slot) => slot.startsAt === selected && slot.status === 'free')
+              ?? slots.find((slot) => slot.status === 'free');
+            if (!chosen) return;
+            if (!user) requireAuth(); else setPicked(chosen);
           }}>{t(lang, 'bookSlot')}</button>
       </div>
       {error && <div class="error-box" role="alert">{error}</div>}
@@ -197,19 +207,15 @@ export function Grade({ lang, user, toast, requireAuth, goMine }: {
       )}
       <div class="slot-grid" aria-label={t(lang, 'navGrid')}>
         {slots.map((slot) => (
-          <button key={slot.startsAt} type="button" class={`slot ${slot.status}`}
+          <button key={slot.startsAt} type="button"
+            class={`slot ${slot.status}${selected === slot.startsAt ? ' selected' : ''}`}
             disabled={slot.status === 'past' || slot.status === 'blocked'}
             title={slot.reason ?? ''}
-            onClick={() => { if (!user) requireAuth(); else setPicked(slot); }}>
+            onClick={() => { setSelected(slot.startsAt); if (!user) requireAuth(); else setPicked(slot); }}>
             <strong>{slot.label}</strong>
             <small>{slotLabel(lang, slot)}</small>
           </button>
         ))}
-      </div>
-      <div class="legend">
-        <span><i style={{ background: 'var(--ok)' }} />✓ {t(lang, 'free')}</span>
-        <span><i style={{ background: 'var(--erro)' }} />✕ {t(lang, 'booked')}</span>
-        <span><i style={{ background: 'var(--grafite)' }} />▦ {t(lang, 'blocked')}</span>
       </div>
 
       {picked && court && (
