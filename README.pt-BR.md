@@ -15,7 +15,7 @@ English: [README.md](README.md) · Español: [README.es.md](README.es.md)
 - **Astro 5 + Preact + TypeScript** no front, só componentes próprios (modal, aviso, seletor, calendário, campo de foto — zero UI nativa)
 - **SQLite** via `node:sqlite` atrás de um serviço Nest (migrações em código, WAL, transação imediata como trava de conflito)
 - **Swagger/OpenAPI** gerado pelo Nest em `/api/docs`
-- Fonte Karla variável, self-hosted; interface em pt-BR, inglês e espanhol, em primeira pessoa
+- Fonte Public Sans variável, self-hosted; interface em pt-BR, inglês e espanhol, em primeira pessoa
 - Vitest com dublês de pagamento e SMTP, Playwright de ponta a ponta (390/768/1366/1440)
 
 ## Como rodo

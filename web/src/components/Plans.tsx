@@ -58,7 +58,7 @@ export function Plans({ lang, user, toast, requireAuth }: {
             <article class="court-card" key={plan.id}>
               <div class="body">
                 <h3 style={{ margin: 0 }}>{plan.name}</h3>
-                <p class="num" style={{ fontSize: 24, fontWeight: 800, margin: '8px 0' }}>
+                <p class="num" style={{ fontSize: 20, fontWeight: 600, margin: '8px 0' }}>
                   {money(plan.priceMonthCents, lang)}<small>{t(lang, 'perMonth')}</small>
                 </p>
                 <p class="muted">

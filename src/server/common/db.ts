@@ -87,8 +87,8 @@ CREATE TABLE IF NOT EXISTS outbox (
 `;
 
 function courtPhoto(surface: string, label: string): string {
-  const floor = surface === 'areia' ? '#C9A227' : surface === 'saibro' ? '#A65A2E' : '#7A5A10';
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='800' height='450'><rect width='800' height='450' fill='${floor}'/><g fill='none' stroke='#FBF3DF' stroke-width='6'><rect x='60' y='45' width='680' height='360'/><line x1='400' y1='45' x2='400' y2='405'/><line x1='60' y1='225' x2='740' y2='225'/><rect x='220' y='130' width='360' height='190'/></g><g stroke='#2A1D04' stroke-width='2' opacity='.55'>${Array.from({ length: 17 }, (_, i) => `<line x1='${400}' y1='${45 + i * 22}' x2='${400}' y2='${45 + i * 22}'/>`).join('')}</g><text x='400' y='432' font-family='sans-serif' font-size='26' fill='#FBF3DF' text-anchor='middle'>${label}</text></svg>`;
+  const floor = surface === 'areia' ? '#6B6046' : surface === 'saibro' ? '#684A3A' : '#3C4038';
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='800' height='450'><rect width='800' height='450' fill='${floor}'/><g fill='none' stroke='#E8E4D8' stroke-width='4'><rect x='60' y='45' width='680' height='360'/><line x1='400' y1='45' x2='400' y2='405'/><line x1='60' y1='225' x2='740' y2='225'/><rect x='220' y='130' width='360' height='190'/></g><g stroke='#2A1D04' stroke-width='2' opacity='.55'>${Array.from({ length: 17 }, (_, i) => `<line x1='${400}' y1='${45 + i * 22}' x2='${400}' y2='${45 + i * 22}'/>`).join('')}</g><text x='400' y='432' font-family='sans-serif' font-size='22' fill='#E8E4D8' text-anchor='middle'>${label}</text></svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 
