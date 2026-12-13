@@ -95,7 +95,7 @@ export class NotificationsController {
 
   @Get('queue')
   @Roles('owner')
-  @ApiOperation({ summary: 'Estado da fila de e-mails do meu clube' })
+  @ApiOperation({ summary: 'Estado da fila de e-mails do clube' })
   queue(@CurrentUser() _user: SessionUser) {
     const rows = this.store.all(
       'SELECT status, COUNT(*) AS total FROM outbox GROUP BY status',

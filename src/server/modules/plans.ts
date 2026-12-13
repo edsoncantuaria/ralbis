@@ -103,7 +103,7 @@ export class PlansController {
   constructor(@Inject(PlansService) private readonly plans: PlansService) {}
 
   @Get('plans')
-  @ApiOperation({ summary: 'Vejo os planos de mensalista de um clube' })
+  @ApiOperation({ summary: 'Planos de mensalista de um clube' })
   list(@Query('clubId') clubId: string) {
     return { plans: this.plans.list(Number(clubId)) };
   }
@@ -111,21 +111,21 @@ export class PlansController {
   @Post('plans')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles('owner')
-  @ApiOperation({ summary: 'Crio um plano de mensalista no meu clube' })
+  @ApiOperation({ summary: 'Criar plano de mensalista no clube' })
   create(@CurrentUser() user: SessionUser, @Body() dto: PlanDto) {
     return { plan: this.plans.create(user, dto) };
   }
 
   @Post('plans/:id/subscribe')
   @UseGuards(AuthGuard)
-  @ApiOperation({ summary: 'Viro mensalista deste plano' })
+  @ApiOperation({ summary: 'Assinar este plano' })
   subscribe(@CurrentUser() user: SessionUser, @Param('id') id: string) {
     return { subscription: this.plans.subscribe(user, Number(id)) };
   }
 
   @Get('subscriptions/mine')
   @UseGuards(AuthGuard)
-  @ApiOperation({ summary: 'Vejo minhas mensalidades' })
+  @ApiOperation({ summary: 'Mensalidades da conta' })
   mine(@CurrentUser() user: SessionUser) {
     return { subscriptions: this.plans.mine(user) };
   }
@@ -133,7 +133,7 @@ export class PlansController {
   @Post('subscriptions/:id/cancel')
   @HttpCode(200)
   @UseGuards(AuthGuard)
-  @ApiOperation({ summary: 'Cancelo minha mensalidade' })
+  @ApiOperation({ summary: 'Cancelar mensalidade' })
   cancel(@CurrentUser() user: SessionUser, @Param('id') id: string) {
     return this.plans.cancel(user, Number(id));
   }
@@ -141,7 +141,7 @@ export class PlansController {
   @Get('plans/members')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles('owner')
-  @ApiOperation({ summary: 'Vejo os mensalistas do meu clube' })
+  @ApiOperation({ summary: 'Mensalistas do clube' })
   members(@CurrentUser() user: SessionUser, @Query('clubId') clubId: string) {
     return { members: this.plans.members(user, Number(clubId)) };
   }

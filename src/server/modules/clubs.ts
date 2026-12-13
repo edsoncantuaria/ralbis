@@ -204,7 +204,7 @@ export class ClubsController {
   constructor(@Inject(ClubsService) private readonly clubs: ClubsService) {}
 
   @Get('clubs')
-  @ApiOperation({ summary: 'Vejo os clubes que posso reservar' })
+  @ApiOperation({ summary: 'Clubes disponíveis para reserva' })
   listClubs() {
     return { clubs: this.clubs.listClubs() };
   }
@@ -212,7 +212,7 @@ export class ClubsController {
   @Get('clubs/mine')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles('owner')
-  @ApiOperation({ summary: 'Vejo os clubes da minha conta' })
+  @ApiOperation({ summary: 'Clubes da conta' })
   myClubs(@CurrentUser() user: SessionUser) {
     return { clubs: this.clubs.myClubs(user.id) };
   }
@@ -220,7 +220,7 @@ export class ClubsController {
   @Post('clubs')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles('owner')
-  @ApiOperation({ summary: 'Cadastro meu clube, com foto e logo' })
+  @ApiOperation({ summary: 'Cadastrar clube, com foto e logo' })
   createClub(@CurrentUser() user: SessionUser, @Body() dto: ClubDto) {
     return { club: this.clubs.createClub(user, dto) };
   }
@@ -228,13 +228,13 @@ export class ClubsController {
   @Patch('clubs/:id')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles('owner')
-  @ApiOperation({ summary: 'Atualizo meu clube e a regra de cancelamento' })
+  @ApiOperation({ summary: 'Atualizar clube e regra de cancelamento' })
   updateClub(@CurrentUser() user: SessionUser, @Param('id') id: string, @Body() dto: ClubDto) {
     return { club: this.clubs.updateClub(user, Number(id), dto) };
   }
 
   @Get('courts')
-  @ApiOperation({ summary: 'Vejo as quadras de um clube' })
+  @ApiOperation({ summary: 'Quadras de um clube' })
   listCourts(@Query('clubId') clubId: string) {
     return { courts: this.clubs.listCourts(Number(clubId)) };
   }
@@ -242,7 +242,7 @@ export class ClubsController {
   @Post('courts')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles('owner')
-  @ApiOperation({ summary: 'Cadastro uma quadra com foto, piso, cobertura e preço' })
+  @ApiOperation({ summary: 'Cadastrar uma quadra com foto, piso, cobertura e preço' })
   createCourt(@CurrentUser() user: SessionUser, @Body() dto: CourtDto) {
     return { court: this.clubs.createCourt(user, dto) };
   }
@@ -250,7 +250,7 @@ export class ClubsController {
   @Patch('courts/:id')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles('owner')
-  @ApiOperation({ summary: 'Atualizo uma quadra minha' })
+  @ApiOperation({ summary: 'Atualizar uma quadra' })
   updateCourt(@CurrentUser() user: SessionUser, @Param('id') id: string, @Body() dto: CourtDto) {
     return { court: this.clubs.updateCourt(user, Number(id), dto) };
   }
@@ -259,7 +259,7 @@ export class ClubsController {
   @HttpCode(200)
   @UseGuards(AuthGuard, RolesGuard)
   @Roles('owner')
-  @ApiOperation({ summary: 'Tiro uma quadra da grade' })
+  @ApiOperation({ summary: 'Retirar uma quadra da grade' })
   deactivateCourt(@CurrentUser() user: SessionUser, @Param('id') id: string) {
     return this.clubs.deactivateCourt(user, Number(id));
   }
@@ -267,7 +267,7 @@ export class ClubsController {
   @Post('courts/:id/blocks')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles('owner')
-  @ApiOperation({ summary: 'Bloqueio um período para manutenção' })
+  @ApiOperation({ summary: 'Bloquear um período para manutenção' })
   createBlock(@CurrentUser() user: SessionUser, @Param('id') id: string, @Body() dto: BlockDto) {
     return { block: this.clubs.createBlock(user, Number(id), dto) };
   }
@@ -275,7 +275,7 @@ export class ClubsController {
   @Get('courts/:id/blocks')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles('owner')
-  @ApiOperation({ summary: 'Vejo os bloqueios da minha quadra' })
+  @ApiOperation({ summary: 'Bloqueios da quadra' })
   listBlocks(@CurrentUser() user: SessionUser, @Param('id') id: string) {
     return { blocks: this.clubs.listBlocks(user, Number(id)) };
   }
@@ -284,7 +284,7 @@ export class ClubsController {
   @HttpCode(200)
   @UseGuards(AuthGuard, RolesGuard)
   @Roles('owner')
-  @ApiOperation({ summary: 'Removo um bloqueio de manutenção' })
+  @ApiOperation({ summary: 'Remover um bloqueio de manutenção' })
   deleteBlock(@CurrentUser() user: SessionUser, @Param('id') id: string) {
     return this.clubs.deleteBlock(user, Number(id));
   }

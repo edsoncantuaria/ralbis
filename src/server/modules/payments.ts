@@ -280,21 +280,21 @@ export class PaymentsController {
 
   @Post('payments')
   @UseGuards(AuthGuard)
-  @ApiOperation({ summary: 'Pago minha reserva ou mensalidade, parcial ou em até 12x' })
+  @ApiOperation({ summary: 'Pagar reserva ou mensalidade, parcial ou em até 12x' })
   create(@CurrentUser() user: SessionUser, @Body() dto: PaymentDto) {
     return this.payments.create(user, dto);
   }
 
   @Get('payments/mine')
   @UseGuards(AuthGuard)
-  @ApiOperation({ summary: 'Vejo meus pagamentos e recibos' })
+  @ApiOperation({ summary: 'Pagamentos e recibos da conta' })
   mine(@CurrentUser() user: SessionUser) {
     return { payments: this.payments.mine(user), provider: this.payments.provider() };
   }
 
   @Get('payments/:id/receipt')
   @UseGuards(AuthGuard)
-  @ApiOperation({ summary: 'Abro meu recibo' })
+  @ApiOperation({ summary: 'Abrir recibo' })
   receipt(@CurrentUser() user: SessionUser, @Param('id') id: string) {
     return { receipt: this.payments.receipt(user, Number(id)) };
   }
@@ -303,7 +303,7 @@ export class PaymentsController {
   @HttpCode(200)
   @UseGuards(AuthGuard, RolesGuard)
   @Roles('owner')
-  @ApiOperation({ summary: 'Confirmo o recebimento no meu clube' })
+  @ApiOperation({ summary: 'Confirmar recebimento no clube' })
   confirm(@CurrentUser() user: SessionUser, @Param('id') id: string) {
     return { payment: this.payments.confirmByOwner(user, Number(id)) };
   }

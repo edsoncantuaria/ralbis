@@ -293,13 +293,13 @@ export class BookingsController {
   ) {}
 
   @Get('availability')
-  @ApiOperation({ summary: 'Vejo a grade de horários de uma quadra num dia' })
+  @ApiOperation({ summary: 'Grade de horários de uma quadra num dia' })
   availability(@Query('courtId') courtId: string, @Query('date') date: string) {
     return this.bookings.availability(Number(courtId), date);
   }
 
   @Sse('events/availability')
-  @ApiOperation({ summary: 'Acompanho a grade mudando em tempo real (SSE)' })
+  @ApiOperation({ summary: 'Grade mudando em tempo real (SSE)' })
   events(@Query('clubId') clubId: string): Observable<MessageEvent> {
     const wanted = Number(clubId);
     return this.hub.stream.pipe(
@@ -310,14 +310,14 @@ export class BookingsController {
 
   @Post('bookings')
   @UseGuards(AuthGuard)
-  @ApiOperation({ summary: 'Reservo um horário, uma vez ou toda semana' })
+  @ApiOperation({ summary: 'Reservar um horário, uma vez ou toda semana' })
   create(@CurrentUser() user: SessionUser, @Body() dto: BookingDto) {
     return this.bookings.create(user, dto);
   }
 
   @Get('bookings/mine')
   @UseGuards(AuthGuard)
-  @ApiOperation({ summary: 'Vejo minhas reservas' })
+  @ApiOperation({ summary: 'Reservas da conta' })
   mine(@CurrentUser() user: SessionUser) {
     return { bookings: this.bookings.mine(user) };
   }
@@ -325,7 +325,7 @@ export class BookingsController {
   @Get('bookings/club')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles('owner')
-  @ApiOperation({ summary: 'Vejo as reservas do dia no meu clube' })
+  @ApiOperation({ summary: 'Reservas do dia no clube' })
   clubBookings(@CurrentUser() user: SessionUser, @Query('clubId') clubId: string, @Query('date') date: string) {
     return { bookings: this.bookings.clubBookings(user, Number(clubId), date) };
   }
@@ -333,7 +333,7 @@ export class BookingsController {
   @Post('bookings/:id/cancel')
   @HttpCode(200)
   @UseGuards(AuthGuard)
-  @ApiOperation({ summary: 'Cancelo minha reserva pela regra do clube' })
+  @ApiOperation({ summary: 'Cancelar reserva pela regra do clube' })
   cancel(@CurrentUser() user: SessionUser, @Param('id') id: string) {
     return this.bookings.cancel(user, Number(id));
   }
@@ -342,21 +342,21 @@ export class BookingsController {
   @HttpCode(200)
   @UseGuards(AuthGuard, RolesGuard)
   @Roles('owner')
-  @ApiOperation({ summary: 'Faço o check-in do jogador pelo código' })
+  @ApiOperation({ summary: 'Check-in do jogador pelo código' })
   checkin(@CurrentUser() user: SessionUser, @Param('id') id: string, @Body() dto: CheckinDto) {
     return this.bookings.checkin(user, Number(id), dto.code);
   }
 
   @Post('waitlist')
   @UseGuards(AuthGuard)
-  @ApiOperation({ summary: 'Entro na lista de espera de um horário cheio' })
+  @ApiOperation({ summary: 'Entrar na lista de espera de um horário cheio' })
   joinWaitlist(@CurrentUser() user: SessionUser, @Body() dto: WaitlistDto) {
     return this.bookings.joinWaitlist(user, dto);
   }
 
   @Get('waitlist/mine')
   @UseGuards(AuthGuard)
-  @ApiOperation({ summary: 'Vejo onde estou esperando vaga' })
+  @ApiOperation({ summary: 'Lista de espera da conta' })
   myWaitlist(@CurrentUser() user: SessionUser) {
     return { waitlist: this.bookings.myWaitlist(user) };
   }
@@ -364,7 +364,7 @@ export class BookingsController {
   @Post('waitlist/:id/leave')
   @HttpCode(200)
   @UseGuards(AuthGuard)
-  @ApiOperation({ summary: 'Saio da lista de espera' })
+  @ApiOperation({ summary: 'Sair da lista de espera' })
   leaveWaitlist(@CurrentUser() user: SessionUser, @Param('id') id: string) {
     return this.bookings.leaveWaitlist(user, Number(id));
   }

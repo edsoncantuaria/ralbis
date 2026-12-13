@@ -1,6 +1,6 @@
 # Setvia
 
-Court and sports-space booking for clubs and arenas — live time grid (court chips, price in the header, one booking call to action), weekly recurring bookings, waitlist, memberships, payments and occupancy reports in one product. I see the free slots in real time, book once or every week, pay in full or in part (1–12 installments) and check in with my code. The club registers courts with photos, surface, cover and price, blocks maintenance periods, runs monthly members with automatic discounts, and follows occupancy and revenue with CSV export.
+Court and sports-space booking for clubs and arenas — live time grid (court chips, price in the header, one booking call to action), weekly recurring bookings, waitlist, memberships, payments and occupancy reports in one product. Free slots in real time, booking once or every week, payment in full or in part (1–12 installments) and check-in with a code. The club registers courts with photos, surface, cover and price, blocks maintenance periods, runs monthly members with automatic discounts, and follows occupancy and revenue with CSV export.
 
 ![Setvia landing with the court drawn around today's live grid](docs/assets/landing-1440.png)
 ![Time grid of a court with free and booked slots](docs/assets/grade-1440.png)

@@ -1,6 +1,6 @@
 # Setvia
 
-Reserva de quadras e espaços esportivos para clubes e arenas — grade de horários ao vivo, reserva recorrente semanal, lista de espera, mensalistas, pagamentos e relatórios de ocupação num produto só. Eu vejo os horários livres em tempo real, reservo uma vez ou toda semana, pago tudo ou uma parte (1–12x) e faço check-in com meu código. O clube cadastra quadras com foto, piso, cobertura e preço, bloqueia manutenção, mantém mensalistas com desconto automático e acompanha ocupação e receita com exportação CSV.
+Reserva de quadras e espaços esportivos para clubes e arenas — grade de horários ao vivo, reserva recorrente semanal, lista de espera, mensalistas, pagamentos e relatórios de ocupação num produto só. Horários livres em tempo real, reserva uma vez ou toda semana, pagamento total ou parcial (1–12x) e check-in com código. O clube cadastra quadras com foto, piso, cobertura e preço, bloqueia manutenção, mantém mensalistas com desconto automático e acompanha ocupação e receita com exportação CSV.
 
 ![Landing da Setvia com a quadra desenhada em volta da grade ao vivo de hoje](docs/assets/landing-1440.png)
 ![Grade de horários de uma quadra com horários livres e reservados](docs/assets/grade-1440.png)
@@ -34,7 +34,7 @@ Docker: `docker compose up --build` (volume SQLite em `./data`).
 
 ## Configuração (ambiente)
 
-Copio os valores de `.env.example` para o meu ambiente:
+Copiar os valores de `.env.example` para o ambiente:
 
 | Variável | Para quê |
 |---|---|
@@ -70,7 +70,7 @@ Tudo roda de um clone limpo com `npm ci`, sem segredo e sem rede externa: os tes
 
 ## Deploy
 
-Build, variáveis acima, `npm start` atrás do meu proxy reverso (HTTPS, `COOKIE_SECURE=1`) e webhook do provedor apontando para `/api/webhooks/<provedor>`. Backup do arquivo SQLite em `DATABASE_PATH`.
+Build, variáveis acima, `npm start` atrás de proxy reverso (HTTPS, `COOKIE_SECURE=1`) e webhook do provedor apontando para `/api/webhooks/<provedor>`. Backup do arquivo SQLite em `DATABASE_PATH`.
 
 ## Licença
 

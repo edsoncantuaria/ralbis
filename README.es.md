@@ -1,6 +1,6 @@
 # Setvia
 
-Reserva de canchas y espacios deportivos para clubes y arenas: grilla de horarios en vivo, reserva recurrente semanal, lista de espera, socios mensuales, pagos e informes de ocupación en un solo producto. Veo los horarios libres en tiempo real, reservo una vez o cada semana, pago todo o una parte (1–12 cuotas) y hago check-in con mi código. El club registra canchas con foto, superficie, cobertura y precio, bloquea mantenimiento, mantiene socios con descuento automático y sigue ocupación e ingresos con exportación CSV.
+Reserva de canchas y espacios deportivos para clubes y arenas: grilla de horarios en vivo, reserva recurrente semanal, lista de espera, socios mensuales, pagos e informes de ocupación en un solo producto. Horarios libres en tiempo real, reserva una vez o cada semana, pago total o parcial (1–12 cuotas) y check-in con código. El club registra canchas con foto, superficie, cobertura y precio, bloquea mantenimiento, mantiene socios con descuento automático y sigue ocupación e ingresos con exportación CSV.
 
 ![Landing de Setvia con la cancha dibujada alrededor de la grilla en vivo de hoy](docs/assets/landing-1440.png)
 ![Grilla de horarios de una cancha con horarios libres y reservados](docs/assets/grade-1440.png)
@@ -34,7 +34,7 @@ Docker: `docker compose up --build` (volumen SQLite en `./data`).
 
 ## Configuración (entorno)
 
-Copio los valores de `.env.example` a mi entorno:
+Copiar los valores de `.env.example` al entorno:
 
 | Variable | Para qué |
 |---|---|
@@ -70,7 +70,7 @@ Todo corre desde un clon limpio con `npm ci`, sin secretos y sin red externa: la
 
 ## Deploy
 
-Build, variables de arriba, `npm start` detrás de mi proxy inverso (HTTPS, `COOKIE_SECURE=1`) y webhook del proveedor apuntando a `/api/webhooks/<proveedor>`. Respaldo del archivo SQLite en `DATABASE_PATH`.
+Build, variables de arriba, `npm start` detrás de proxy inverso (HTTPS, `COOKIE_SECURE=1`) y webhook del proveedor apuntando a `/api/webhooks/<proveedor>`. Respaldo del archivo SQLite en `DATABASE_PATH`.
 
 ## Licencia
 

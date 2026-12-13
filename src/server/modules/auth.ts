@@ -121,7 +121,7 @@ export class AuthController {
 
   @Post('register')
   @UseGuards(RateLimitGuard)
-  @ApiOperation({ summary: 'Crio minha conta de dono de clube ou de jogador' })
+  @ApiOperation({ summary: 'Criar conta de dono de clube ou de jogador' })
   register(@Body() dto: RegisterDto, @Res({ passthrough: true }) res: Response) {
     const { user, token } = this.auth.register(dto);
     setSessionCookie(res, token);
@@ -131,7 +131,7 @@ export class AuthController {
   @Post('login')
   @HttpCode(200)
   @UseGuards(RateLimitGuard)
-  @ApiOperation({ summary: 'Entro na minha conta' })
+  @ApiOperation({ summary: 'Entrar na conta' })
   login(@Body() dto: LoginDto, @Res({ passthrough: true }) res: Response) {
     const { user, token } = this.auth.login(dto);
     setSessionCookie(res, token);
@@ -141,7 +141,7 @@ export class AuthController {
   @Post('logout')
   @HttpCode(200)
   @UseGuards(AuthGuard)
-  @ApiOperation({ summary: 'Saio da minha conta' })
+  @ApiOperation({ summary: 'Sair da conta' })
   logout(@Res({ passthrough: true }) res: Response) {
     clearSessionCookie(res);
     return { ok: true };
@@ -149,7 +149,7 @@ export class AuthController {
 
   @Get('me')
   @UseGuards(AuthGuard)
-  @ApiOperation({ summary: 'Quem sou eu nesta sessão' })
+  @ApiOperation({ summary: 'Sessão atual' })
   me(@CurrentUser() user: SessionUser) {
     return { user };
   }
@@ -157,7 +157,7 @@ export class AuthController {
   @Post('recover')
   @HttpCode(200)
   @UseGuards(RateLimitGuard)
-  @ApiOperation({ summary: 'Peço o e-mail para recuperar minha senha' })
+  @ApiOperation({ summary: 'Pedir e-mail para recuperar senha' })
   async recover(@Body() dto: RecoverDto) {
     await this.auth.recover(dto.email);
     return { ok: true, message: 'Se esse e-mail tiver conta, o endereço de recuperação já está a caminho.' };
@@ -166,7 +166,7 @@ export class AuthController {
   @Post('reset')
   @HttpCode(200)
   @UseGuards(RateLimitGuard)
-  @ApiOperation({ summary: 'Defino minha senha nova com o endereço do e-mail' })
+  @ApiOperation({ summary: 'Definir senha nova com o endereço do e-mail' })
   reset(@Body() dto: ResetDto) {
     this.auth.reset(dto);
     return { ok: true };

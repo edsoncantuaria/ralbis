@@ -94,7 +94,7 @@ export class ReportsController {
   constructor(@Inject(ReportsService) private readonly reports: ReportsService) {}
 
   @Get('summary')
-  @ApiOperation({ summary: 'Vejo ocupação e receita do meu clube no período' })
+  @ApiOperation({ summary: 'Ocupação e receita do clube no período' })
   summary(
     @CurrentUser() user: SessionUser,
     @Query('clubId') clubId: string,
@@ -107,7 +107,7 @@ export class ReportsController {
   @Get('export.csv')
   @Header('Content-Type', 'text/csv; charset=utf-8')
   @Header('Content-Disposition', 'attachment; filename="setvia-relatorio.csv"')
-  @ApiOperation({ summary: 'Baixo o relatório em CSV' })
+  @ApiOperation({ summary: 'Baixar relatório em CSV' })
   csv(
     @CurrentUser() user: SessionUser,
     @Query('clubId') clubId: string,
