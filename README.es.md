@@ -2,7 +2,7 @@
 
 Reserva de canchas y espacios deportivos para clubes y arenas: grilla de horarios en vivo, reserva recurrente semanal, lista de espera, socios mensuales, pagos e informes de ocupación en un solo producto. Horarios libres en tiempo real, reserva una vez o cada semana, pago total o parcial (1–12 cuotas) y check-in con código. El club registra canchas con foto, superficie, cobertura y precio, bloquea mantenimiento, mantiene socios con descuento automático y sigue ocupación e ingresos con exportación CSV.
 
-![Landing de Setvia con la cancha dibujada alrededor de la grilla en vivo de hoy](docs/assets/landing-1440.png)
+![Landing de Setvia: la cancha vista desde arriba — campo ocre profundo, líneas crema, la red dividiendo jugador y club y la grilla en vivo de hoy](docs/assets/landing-1440.png)
 ![Grilla de horarios de una cancha con horarios libres y reservados](docs/assets/grade-1440.png)
 ![Gestión del club con fotos de las canchas](docs/assets/clube-1440.png)
 ![Informe de ocupación e ingresos](docs/assets/relatorios-1440.png)
@@ -15,7 +15,7 @@ English: [README.md](README.md) · Português: [README.pt-BR.md](README.pt-BR.md
 - **Astro 5 + Preact + TypeScript** en el front, solo componentes propios (modal, aviso, selector, calendario, campo de foto: cero UI nativa)
 - **SQLite** vía `node:sqlite` detrás de un servicio Nest (migraciones en código, WAL, transacción inmediata como bloqueo de conflicto)
 - **Swagger/OpenAPI** generado por Nest en `/api/docs`
-- Fuente Public Sans variable, self-hosted; interfaz en pt-BR, inglés y español, en primera persona
+- Fuente Karla variable, self-hosted; interfaz en pt-BR, inglés y español
 - Vitest con dobles de pago y SMTP, Playwright de punta a punta (390/768/1366/1440)
 
 ## Cómo lo ejecuto

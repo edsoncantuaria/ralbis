@@ -2,7 +2,7 @@
 
 Reserva de quadras e espaços esportivos para clubes e arenas — grade de horários ao vivo, reserva recorrente semanal, lista de espera, mensalistas, pagamentos e relatórios de ocupação num produto só. Horários livres em tempo real, reserva uma vez ou toda semana, pagamento total ou parcial (1–12x) e check-in com código. O clube cadastra quadras com foto, piso, cobertura e preço, bloqueia manutenção, mantém mensalistas com desconto automático e acompanha ocupação e receita com exportação CSV.
 
-![Landing da Setvia com a quadra desenhada em volta da grade ao vivo de hoje](docs/assets/landing-1440.png)
+![Landing da Setvia: a quadra vista de cima — campo ocre profundo, linhas creme, a rede dividindo jogador e clube e a grade ao vivo de hoje](docs/assets/landing-1440.png)
 ![Grade de horários de uma quadra com horários livres e reservados](docs/assets/grade-1440.png)
 ![Gestão do clube com fotos das quadras](docs/assets/clube-1440.png)
 ![Relatório de ocupação e receita](docs/assets/relatorios-1440.png)
@@ -15,7 +15,7 @@ English: [README.md](README.md) · Español: [README.es.md](README.es.md)
 - **Astro 5 + Preact + TypeScript** no front, só componentes próprios (modal, aviso, seletor, calendário, campo de foto — zero UI nativa)
 - **SQLite** via `node:sqlite` atrás de um serviço Nest (migrações em código, WAL, transação imediata como trava de conflito)
 - **Swagger/OpenAPI** gerado pelo Nest em `/api/docs`
-- Fonte Public Sans variável, self-hosted; interface em pt-BR, inglês e espanhol, em primeira pessoa
+- Fonte Karla variável, self-hosted; interface em pt-BR, inglês e espanhol
 - Vitest com dublês de pagamento e SMTP, Playwright de ponta a ponta (390/768/1366/1440)
 
 ## Como rodo
