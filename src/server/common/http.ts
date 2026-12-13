@@ -106,7 +106,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
     if (exception instanceof HttpException) {
       const body = exception.getResponse();
       const message = typeof body === 'string' ? body : (body as { message?: string | string[] }).message;
-      res.status(exception.getStatus()).json({ error: Array.isArray(message) ? message[0] : message ?? 'Não consegui concluir.' });
+      res.status(exception.getStatus()).json({ error: Array.isArray(message) ? message[0] : message ?? 'Não foi possível concluir.' });
       return;
     }
     res.status(500).json({ error: 'Algo falhou aqui dentro. Tente de novo em instantes.' });

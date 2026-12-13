@@ -182,7 +182,7 @@ export class PaymentsService {
       this.notifications.enqueue(
         String(user.email),
         `Recibo ${receipt} — ${money(Number(row.amount_cents))}`,
-        `Oi, ${String(user.name)}. Recebemos ${money(Number(row.amount_cents))} em ${Number(row.installments)}x via ${String(row.provider)}. Recibo ${receipt}. Obrigado por jogar com a gente.`,
+        `Oi, ${String(user.name)}. Pagamento de ${money(Number(row.amount_cents))} recebido em ${Number(row.installments)}x via ${String(row.provider)}. Recibo ${receipt}. Obrigado pela reserva.`,
         'receipt',
       );
     }
