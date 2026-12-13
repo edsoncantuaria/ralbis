@@ -74,19 +74,45 @@ export default function App() {
               </>
             )}
         </header>
-        <section class="hero">
-          <h1>{t(lang, 'heroTitle')}</h1>
-          <p>{t(lang, 'heroBody')}</p>
-          <div class="hero-actions">
-            <button class="btn cream" type="button" onClick={() => setView('grade')}>{t(lang, 'heroCta')}</button>
-            <button class="btn outline-cream" type="button" onClick={() => {
-              if (user?.role === 'owner') setView('club');
-              else setAuth('register');
-            }}>{t(lang, 'heroClub')}</button>
+        <section class="court-hero">
+          {/* a quadra vista de cima desenhada atrás do hero: contorno, linhas de serviço e a rede central */}
+          <svg class="court-lines" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
+            <rect x="26" y="26" width="948" height="348" vector-effect="non-scaling-stroke" />
+            <line x1="214" y1="26" x2="214" y2="374" vector-effect="non-scaling-stroke" />
+            <line x1="786" y1="26" x2="786" y2="374" vector-effect="non-scaling-stroke" />
+            <line x1="214" y1="200" x2="500" y2="200" vector-effect="non-scaling-stroke" />
+            <line x1="500" y1="200" x2="786" y2="200" vector-effect="non-scaling-stroke" />
+            <line x1="26" y1="200" x2="40" y2="200" vector-effect="non-scaling-stroke" />
+            <line x1="960" y1="200" x2="974" y2="200" vector-effect="non-scaling-stroke" />
+            <line class="net-line" x1="500" y1="14" x2="500" y2="386" vector-effect="non-scaling-stroke" />
+            <circle class="net-post" cx="500" cy="26" r="3.2" />
+            <circle class="net-post" cx="500" cy="374" r="3.2" />
+          </svg>
+          <span class="court-ball" aria-hidden="true" />
+          <div class="hero">
+            <h1>{t(lang, 'heroTitle')}</h1>
+            <p>{t(lang, 'heroBody')}</p>
+            <div class="hero-actions">
+              <button class="btn cream" type="button" onClick={() => setView('grade')}>{t(lang, 'heroCta')}</button>
+            </div>
           </div>
         </section>
         <section class="court-board">
           <LandingBoard lang={lang} onBook={(slot) => { setPick(slot); setView('grade'); }} />
+        </section>
+        <div class="net" aria-hidden="true"><span class="net-ball" /></div>
+        <section class="side-club">
+          <h2>{t(lang, 'heroClub')}</h2>
+          <p>{t(lang, 'clubLine')}</p>
+          <button class="btn outline-cream" type="button" onClick={() => {
+            if (user?.role === 'owner') setView('club');
+            else setAuth('register');
+          }}>{t(lang, 'newClub')}</button>
+          <ul class="club-lines">
+            <li><strong>{t(lang, 'repeatWeekly')}</strong><span>{t(lang, 'featRecurring')}</span></li>
+            <li><strong>{t(lang, 'navPlans')}</strong><span>{t(lang, 'includedHours')}</span></li>
+            <li><strong>{t(lang, 'waitThis')}</strong><span>{t(lang, 'featWaitlist')}</span></li>
+          </ul>
         </section>
         <footer class="landing-foot">
           <span>{t(lang, 'footer')}</span>

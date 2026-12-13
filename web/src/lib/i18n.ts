@@ -75,6 +75,9 @@ const pt = {
   yesCancel: 'Sim, cancelar', keepBooking: 'Manter reserva',
   confirmRemoveCourt: 'Retirar esta quadra da grade? As reservas passadas ficam no histórico.',
   yesRemove: 'Sim, retirar',
+  clubLine: 'Quadras, mensalistas e receita na mesma grade ao vivo.',
+  featRecurring: 'Mesma quadra, mesmo horário, toda semana.',
+  featWaitlist: 'Horário cheio entra na fila e vira reserva quando abre.',
 };
 
 export type Keys = keyof typeof pt;
@@ -154,6 +157,9 @@ const en: Record<Keys, string> = {
   yesCancel: 'Yes, cancel', keepBooking: 'Keep booking',
   confirmRemoveCourt: 'Take this court off the grid? Past bookings stay in history.',
   yesRemove: 'Yes, remove it',
+  clubLine: 'Courts, members and revenue on the same live grid.',
+  featRecurring: 'Same court, same slot, every week.',
+  featWaitlist: 'Full slot joins the queue and becomes a booking when it opens.',
 };
 
 const es: Record<Keys, string> = {
@@ -231,6 +237,9 @@ const es: Record<Keys, string> = {
   yesCancel: 'Sí, cancelar', keepBooking: 'Mantener reserva',
   confirmRemoveCourt: '¿Sacar esta cancha de la grilla? Las reservas pasadas quedan en el historial.',
   yesRemove: 'Sí, sacarla',
+  clubLine: 'Canchas, socios e ingresos en la misma grilla en vivo.',
+  featRecurring: 'Misma cancha, mismo horario, cada semana.',
+  featWaitlist: 'Horario lleno entra en la fila y pasa a reserva cuando se libera.',
 };
 
 const dictionaries: Record<Lang, Record<Keys, string>> = { pt, en, es };

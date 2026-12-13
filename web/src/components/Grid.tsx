@@ -75,8 +75,9 @@ export function LandingBoard({ lang, onBook }: { lang: Lang; onBook: (pick: Slot
         </div>
       </div>
       <div class="slot-strip">
-        {slots.map((slot) => (
+        {slots.map((slot, index) => (
           <button key={slot.startsAt} type="button" class={`slot-chip ${slot.status}`}
+            style={`--i:${index % 12}`}
             disabled={slot.status === 'past' || !court}
             onClick={() => court && onBook({ clubId: club.id, courtId: court.id, startsAt: slot.startsAt })}
             aria-label={`${slot.label} ${slotLabel(lang, slot)}`}>
