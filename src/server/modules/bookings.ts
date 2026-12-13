@@ -173,7 +173,7 @@ export class BookingsService {
     const court = this.court(Number(row.court_id));
     const isOwner = Number(this.store.one('SELECT owner_id FROM clubs WHERE id=?', Number(court.club_id))?.owner_id) === user.id;
     if (Number(row.user_id) !== user.id && !isOwner) throw new NotFoundException('Não encontrei essa reserva.');
-    if (String(row.status) !== 'confirmed') throw new BadRequestException('Só consigo cancelar uma reserva confirmada.');
+    if (String(row.status) !== 'confirmed') throw new BadRequestException('Só é possível cancelar uma reserva confirmada.');
     const percent = refundPercent(new Date(String(row.starts_at)), new Date(), Number(court.cancel_full_refund_hours));
     const promoted = this.store.transaction(() => {
       this.store.run(

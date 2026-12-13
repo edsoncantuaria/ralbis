@@ -46,7 +46,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   let data: unknown = {};
   try { data = text ? JSON.parse(text) : {}; } catch { data = {}; }
   if (!response.ok) {
-    const message = (data as { error?: string }).error ?? 'Não consegui concluir. Tente de novo.';
+    const message = (data as { error?: string }).error ?? 'Não foi possível concluir. Tente de novo.';
     throw new ApiError(message);
   }
   return data as T;
