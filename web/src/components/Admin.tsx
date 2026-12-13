@@ -4,7 +4,7 @@ import {
   type Booking, type Club, type Court, type Plan,
 } from '../lib/api';
 import { t, type Lang } from '../lib/i18n';
-import { DateField, Field, FileField, Modal, Select } from './ui';
+import { DateField, Field, FileField, Menu, Modal, Select } from './ui';
 import { useCourts } from './Grid';
 
 interface Block { id: number; startsAt: string; endsAt: string; reason: string }
@@ -26,6 +26,7 @@ export function Admin({ lang, toast }: { lang: Lang; toast: (message: string) =>
   const [members, setMembers] = useState<Member[]>([]);
   const [queue, setQueue] = useState<{ totals: Array<{ status: string; total: number }>; smtpConfigured: boolean } | null>(null);
   const [removing, setRemoving] = useState<Court | null>(null);
+  const [planOpen, setPlanOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const courts = useCourts(clubId);
   const club = clubs.find((item) => item.id === clubId) ?? null;
@@ -156,9 +157,11 @@ export function Admin({ lang, toast }: { lang: Lang; toast: (message: string) =>
                     <div class="muted">{court.sport} · {court.surface} · {court.covered ? t(lang, 'covered') : t(lang, 'uncovered')}</div>
                     <div class="num"><strong>{money(court.priceHourCents, lang)}{t(lang, 'perHour')}</strong> · {court.openHour}h–{court.closeHour}h · {court.slotMinutes}min</div>
                     <div class="actions">
-                      <button class="btn ghost small" type="button" onClick={() => setCourtForm(court)}>{t(lang, 'editCourt')}</button>
-                      <button class="btn ghost small" type="button" onClick={() => setBlockCourt(court.id)}>{t(lang, 'blocksTitle')}</button>
-                      <button class="btn ghost small danger" type="button" onClick={() => setRemoving(court)}>{t(lang, 'removeCourt')}</button>
+                      <Menu label={`${t(lang, 'actions')} ${court.name}`} items={[
+                        { label: t(lang, 'editCourt'), onClick: () => setCourtForm(court) },
+                        { label: t(lang, 'blocksTitle'), onClick: () => setBlockCourt(court.id) },
+                        { label: t(lang, 'removeCourt'), danger: true, onClick: () => setRemoving(court) },
+                      ]} />
                     </div>
                   </div>
                 </article>
@@ -248,6 +251,9 @@ export function Admin({ lang, toast }: { lang: Lang; toast: (message: string) =>
             {plans.map((plan) => (
               <p key={plan.id}><strong>{plan.name}</strong> · <span class="num">{money(plan.priceMonthCents, lang)}{t(lang, 'perMonth')}</span> · {plan.discountPercent}% {t(lang, 'discount')}</p>
             ))}
+            <p><button class="btn" type="button" onClick={() => setPlanOpen(true)}>{t(lang, 'newPlan')}</button></p>
+            {planOpen && (
+            <Modal lang={lang} title={t(lang, 'newPlan')} onClose={() => setPlanOpen(false)}>
             <div class="row">
               <Field label={t(lang, 'courtName')}>
                 <input value={planForm.name} onInput={(e) => setPlanForm({ ...planForm, name: (e.target as HTMLInputElement).value })} />
@@ -276,8 +282,11 @@ export function Admin({ lang, toast }: { lang: Lang; toast: (message: string) =>
               });
               const data = await api<{ plans: Plan[] }>(`/api/plans?clubId=${clubId}`);
               setPlans(data.plans);
+              setPlanOpen(false);
               toast(t(lang, 'save'));
-            })}>{t(lang, 'plansTitle')}</button>
+            })}>{t(lang, 'newPlan')}</button>
+            </Modal>
+            )}
             <h3>{t(lang, 'membersTitle')}</h3>
             {!members.length && <p class="muted">—</p>}
             {members.map((member) => (

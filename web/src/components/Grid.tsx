@@ -84,7 +84,7 @@ export function LandingBoard({ lang, onBook }: { lang: Lang; onBook: () => void 
 export function Grade({ lang, user, toast, requireAuth, goMine }: {
   lang: Lang;
   user: User | null;
-  toast: (message: string) => void;
+  toast: (message: string, action?: { label: string; run: () => void }) => void;
   requireAuth: () => void;
   goMine: () => void;
 }) {
@@ -135,7 +135,7 @@ export function Grade({ lang, user, toast, requireAuth, goMine }: {
         method: 'POST',
         body: JSON.stringify({ courtId: court.id, startsAt: picked.startsAt, endsAt: picked.endsAt }),
       });
-      toast(`${t(lang, 'waitlistDone')} ${data.position}.`);
+      toast(`${t(lang, 'waitlistDone')} ${data.position}.`, { label: t(lang, 'navMine'), run: goMine });
       setPicked(null);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Erro');
@@ -146,16 +146,31 @@ export function Grade({ lang, user, toast, requireAuth, goMine }: {
 
   return (
     <section class="panel">
-      <h2>{t(lang, 'navGrid')} <Info lang={lang} text={t(lang, 'infoGrid')} /></h2>
+      <div class="grade-head">
+        <h2>{t(lang, 'navGrid')} <Info lang={lang} text={t(lang, 'infoGrid')} /></h2>
+        <span class="spacer" />
+        <span class="muted num">{slots.filter((slot) => slot.status === 'free').length} {t(lang, 'freeSlots')}</span>
+        <button class="btn" type="button" disabled={!slots.some((slot) => slot.status === 'free')}
+          onClick={() => {
+            const first = slots.find((slot) => slot.status === 'free');
+            if (!first) return;
+            if (!user) requireAuth(); else setPicked(first);
+          }}>{t(lang, 'bookSlot')}</button>
+      </div>
       {error && <div class="error-box" role="alert">{error}</div>}
       <div class="row">
         <Select label={t(lang, 'chooseClub')} value={String(clubId ?? '')}
           onChange={(value) => { setClubId(Number(value)); setCourtId(null); }}
           options={clubs.map((item) => ({ value: String(item.id), label: `${item.name} · ${item.city}` }))} />
-        <Select label={t(lang, 'chooseCourt')} value={String(courtId ?? '')}
-          onChange={(value) => setCourtId(Number(value))}
-          options={courts.map((item) => ({ value: String(item.id), label: `${item.name} · ${item.sport}` }))} />
         <DateField lang={lang} label={t(lang, 'chooseDay')} value={date} onChange={setDate} />
+      </div>
+      <div class="chip-row" role="group" aria-label={t(lang, 'chooseCourt')}>
+        {courts.map((item) => (
+          <button key={item.id} type="button" class={item.id === courtId ? 'chip-filter active' : 'chip-filter'}
+            aria-pressed={item.id === courtId} onClick={() => setCourtId(item.id)}>
+            {item.name} · {item.sport}
+          </button>
+        ))}
       </div>
       <div style={{ marginBottom: 14 }}>
         <Segmented value={date === todayIso() ? 'today' : date === todayIso(1) ? 'tomorrow' : 'other'}
@@ -188,7 +203,6 @@ export function Grade({ lang, user, toast, requireAuth, goMine }: {
             onClick={() => { if (!user) requireAuth(); else setPicked(slot); }}>
             <strong>{slot.label}</strong>
             <small>{slotLabel(lang, slot)}</small>
-            {slot.status === 'free' && <small class="num" style={{ display: 'block' }}>{money(slot.priceCents, lang)}</small>}
           </button>
         ))}
       </div>
@@ -196,7 +210,6 @@ export function Grade({ lang, user, toast, requireAuth, goMine }: {
         <span><i style={{ background: 'var(--ok)' }} />✓ {t(lang, 'free')}</span>
         <span><i style={{ background: 'var(--erro)' }} />✕ {t(lang, 'booked')}</span>
         <span><i style={{ background: 'var(--grafite)' }} />▦ {t(lang, 'blocked')}</span>
-        <span>{t(lang, 'cancelRule')}</span>
       </div>
 
       {picked && court && (
@@ -207,6 +220,7 @@ export function Grade({ lang, user, toast, requireAuth, goMine }: {
           {picked.status === 'free' ? (
             <>
               <p>{t(lang, 'total')}: <strong class="num">{money(picked.priceCents, lang)}</strong></p>
+              <p class="muted">{t(lang, 'cancelRule')}</p>
               <div class="field">
                 <span class="field-label">{t(lang, 'repeatWeekly')}</span>
                 <Segmented value={weeks} onChange={setWeeks} options={[
