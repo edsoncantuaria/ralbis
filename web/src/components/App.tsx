@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import { api, type User } from '../lib/api';
-import { langNames, t, type Lang } from '../lib/i18n';
+import { t, type Lang } from '../lib/i18n';
+import { LanguagePicker } from './LanguagePicker';
 import { Toast } from './ui';
 import { AuthModal } from './Auth';
 import { Grade, LandingBoard } from './Grid';
@@ -54,16 +55,7 @@ export default function App() {
     { view: 'reports', label: t(lang, 'navReports'), show: user?.role === 'owner' },
   ];
 
-  const langSwitch = (
-    <div class="lang-switch" role="group" aria-label="Idioma">
-      {(Object.keys(langNames) as Lang[]).map((code) => (
-        <button key={code} type="button" class={code === lang ? 'active' : ''}
-          onClick={() => setLang(code)}>
-          {code.toUpperCase()}
-        </button>
-      ))}
-    </div>
-  );
+  const langSwitch = <LanguagePicker lang={lang} onLang={setLang} />;
 
   if (view === 'landing') {
     return (
