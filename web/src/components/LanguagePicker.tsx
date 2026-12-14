@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { langNames, type Lang } from '../lib/i18n';
+import { StateChevron } from './ui';
 import brFlag from '../assets/flags/br.svg';
 import usFlag from '../assets/flags/us.svg';
 import esFlag from '../assets/flags/es.svg';
@@ -38,7 +39,7 @@ export function LanguagePicker({ lang, onLang }: {
         onClick={() => setOpen((v) => !v)}>
         <img class="lang-flag" src={current.flag} alt="" width={20} height={15} />
         <span class="lang-code">{current.code}</span>
-        <span aria-hidden="true">▾</span>
+        <StateChevron open={open} />
       </button>
       {open && (
         <ul class="lang-list" role="listbox" aria-label={label}>

@@ -1,6 +1,34 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
+import { createMorph, type Morph } from 'morphicons/dom';
 import { t, type Lang } from '../lib/i18n';
+
+/** Chevron de estado (fechado/aberto) com morph de mola; respeita o reduced-motion do sistema. */
+export function StateChevron({ open }: { open: boolean }) {
+  const pathRef = useRef<SVGPathElement>(null);
+  const morphRef = useRef<Morph | null>(null);
+  const first = useRef(true);
+  useEffect(() => {
+    if (pathRef.current) {
+      morphRef.current = createMorph(pathRef.current, open ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6', {
+        reducedMotion: 'user',
+        strokeWidth: 2,
+      });
+    }
+    return () => morphRef.current?.destroy();
+  }, []);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    morphRef.current?.morphTo(open ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6');
+  }, [open]);
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+      style="display:block;flex:none" aria-hidden="true">
+      <path ref={pathRef} d="M6 9l6 6 6-6" />
+    </svg>
+  );
+}
 
 export function Info({ lang, text }: { lang: Lang; text: string }) {
   const [open, setOpen] = useState(false);
@@ -86,7 +114,7 @@ export function Select({ label, value, options, onChange }: {
       <span class="field-label">{label}</span>
       <button type="button" class="select-btn" aria-haspopup="listbox" aria-expanded={open}
         onClick={() => setOpen(!open)}>
-        <span>{current?.label ?? '—'}</span><span aria-hidden="true">▾</span>
+        <span>{current?.label ?? '—'}</span><StateChevron open={open} />
       </button>
       {open && (
         <ul class="select-list" role="listbox" aria-label={label}>
