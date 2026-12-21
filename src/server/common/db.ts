@@ -12,7 +12,7 @@ const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL, role TEXT NOT NULL CHECK (role IN ('owner','player')),
-  phone TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
+  phone TEXT NOT NULL DEFAULT '', avatar TEXT, created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS sessions (
   id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id),
@@ -76,6 +76,7 @@ CREATE TABLE IF NOT EXISTS payments (
   provider TEXT NOT NULL, amount_cents INTEGER NOT NULL, installments INTEGER NOT NULL DEFAULT 1,
   status TEXT NOT NULL CHECK (status IN ('pending','paid','failed','refunded')) DEFAULT 'pending',
   external_id TEXT, checkout_url TEXT, pix_payload TEXT, receipt_number TEXT,
+  refund_cents INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL, paid_at TEXT
 );
 CREATE TABLE IF NOT EXISTS outbox (
@@ -86,23 +87,29 @@ CREATE TABLE IF NOT EXISTS outbox (
 );
 `;
 
-function courtPhoto(surface: string, label: string): string {
-  const floor = surface === 'areia' ? '#6B6046' : surface === 'saibro' ? '#684A3A' : '#3C4038';
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='800' height='450'><rect width='800' height='450' fill='${floor}'/><g fill='none' stroke='#E8E4D8' stroke-width='4'><rect x='60' y='45' width='680' height='360'/><line x1='400' y1='45' x2='400' y2='405'/><line x1='60' y1='225' x2='740' y2='225'/><rect x='220' y='130' width='360' height='190'/></g><g stroke='#2A1D04' stroke-width='2' opacity='.55'>${Array.from({ length: 17 }, (_, i) => `<line x1='${400}' y1='${45 + i * 22}' x2='${400}' y2='${45 + i * 22}'/>`).join('')}</g><text x='400' y='432' font-family='sans-serif' font-size='22' fill='#E8E4D8' text-anchor='middle'>${label}</text></svg>`;
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-}
-
 @Injectable()
 export class DatabaseService {
   readonly db: DatabaseSync;
 
   constructor() {
-    const path = process.env.DATABASE_PATH ?? 'data/setvia.db';
+    const path = process.env.DATABASE_PATH ?? 'data/ralbis.db';
     if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
     this.db = new DatabaseSync(path);
     this.db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
     this.db.exec(SCHEMA);
+    this.migrate();
     if (process.env.SEED_DEMO === '1') this.seedDemo();
+  }
+
+  private migrate(): void {
+    const userCols = this.all('PRAGMA table_info(users)').map((r) => String(r.name));
+    if (!userCols.includes('avatar')) {
+      this.db.exec('ALTER TABLE users ADD COLUMN avatar TEXT');
+    }
+    const payCols = this.all('PRAGMA table_info(payments)').map((r) => String(r.name));
+    if (!payCols.includes('refund_cents')) {
+      this.db.exec('ALTER TABLE payments ADD COLUMN refund_cents INTEGER NOT NULL DEFAULT 0');
+    }
   }
 
   all(sql: string, ...params: Array<string | number | null>): Row[] {
@@ -118,7 +125,7 @@ export class DatabaseService {
     return Number(result.lastInsertRowid);
   }
 
-  /** Transação imediata: é a trava que impede duas reservas no mesmo horário. */
+  /** Transação imediata: trava que impede duas reservas no mesmo horário. */
   transaction<T>(work: () => T): T {
     this.db.exec('BEGIN IMMEDIATE');
     try {
@@ -136,26 +143,26 @@ export class DatabaseService {
     const now = new Date().toISOString();
     const owner = this.run(
       'INSERT INTO users (name,email,password_hash,role,phone,created_at) VALUES (?,?,?,?,?,?)',
-      'Marina Duarte', 'dono@setvia.example', hashPassword('setvia-dono-2026'), 'owner', '(21) 98888-1010', now,
+      'Marina Duarte', 'dono@ralbis.example', hashPassword('ralbis-dono-2026'), 'owner', '(21) 98888-1010', now,
     );
     const player = this.run(
       'INSERT INTO users (name,email,password_hash,role,phone,created_at) VALUES (?,?,?,?,?,?)',
-      'Rafael Lima', 'jogador@setvia.example', hashPassword('setvia-jogador-2026'), 'player', '(21) 97777-2020', now,
+      'Rafael Lima', 'jogador@ralbis.example', hashPassword('ralbis-jogador-2026'), 'player', '(21) 97777-2020', now,
     );
     const club = this.run(
       'INSERT INTO clubs (owner_id,name,city,address,photo,logo,cancel_full_refund_hours,created_at) VALUES (?,?,?,?,?,?,?,?)',
       owner, 'Arena Farol (dados fictícios)', 'Niterói', 'Rua das Palmeiras, 120 — Icaraí',
-      courtPhoto('areia', 'Arena Farol'), null, 12, now,
+      '/photos/beach-brasil.jpg', null, 12, now,
     );
-    const courts: Array<[string, string, string, number, number]> = [
-      ['Quadra 1 — areia', 'beach tennis', 'areia', 0, 9000],
-      ['Quadra 2 — saibro', 'tênis', 'saibro', 0, 12000],
-      ['Quadra 3 — coberta', 'futsal', 'sintético', 1, 15000],
+    const courts: Array<[string, string, string, number, number, string]> = [
+      ['Quadra 1 — Areia', 'Beach Tennis', 'Areia', 0, 9000, '/photos/beach-brasil.jpg'],
+      ['Quadra 2 — Aberta', 'Padel / Tênis', 'Piso rápido', 0, 12000, '/photos/court-outdoor.jpg'],
+      ['Quadra 3 — Coberta', 'Tênis / Futsal', 'Sintético', 1, 15000, '/photos/court-indoor.jpg'],
     ];
-    const courtIds = courts.map(([name, sport, surface, covered, price]) =>
+    const courtIds = courts.map(([name, sport, surface, covered, price, photo]) =>
       this.run(
         'INSERT INTO courts (club_id,name,sport,surface,covered,price_hour_cents,open_hour,close_hour,slot_minutes,photo,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
-        club, name, sport, surface, covered, price, 6, 23, 60, courtPhoto(surface, name), now,
+        club, name, sport, surface, covered, price, 6, 23, 60, photo, now,
       ),
     );
     const plan = this.run(
@@ -167,27 +174,32 @@ export class DatabaseService {
       'INSERT INTO subscriptions (plan_id,user_id,status,started_at,renews_at,created_at) VALUES (?,?,?,?,?,?)',
       plan, player, 'active', now, renews, now,
     );
-    // Reservas fictícias de hoje e amanhã para a grade nascer viva nas capturas.
-    const seedBookings: Array<[number, number, number]> = [
-      [0, 0, 20], [0, 1, 8], [0, 1, 19], [1, 0, 21], [1, 1, 11], [1, 1, 18],
-      [2, 0, 19], [2, 1, 14], [2, 1, 20],
+    // Reservas fictícias de hoje e amanhã para a grade nascer viva nas capturas (SEED_DEMO=1).
+    const seedBookings: Array<[number, number, number, string | null]> = [
+      [0, 0, 20, 'rec-farol-1'], [0, 1, 8, null], [0, 1, 19, 'rec-farol-1'],
+      [1, 0, 21, null], [1, 1, 11, null], [1, 1, 18, null],
+      [2, 0, 19, null], [2, 1, 14, null], [2, 1, 20, null],
     ];
-    for (const [courtIndex, dayOffset, hour] of seedBookings) {
+    for (const [courtIndex, dayOffset, hour, recGroup] of seedBookings) {
       const start = new Date();
       start.setDate(start.getDate() + dayOffset);
       start.setHours(hour, 0, 0, 0);
       const end = new Date(start.getTime() + 3_600_000);
+      const price = courts[courtIndex][4];
+      const discount = Math.round(price * 0.2);
       const bookingId = this.run(
-        'INSERT INTO bookings (court_id,user_id,starts_at,ends_at,status,price_cents,discount_cents,checkin_code,created_at) VALUES (?,?,?,?,?,?,?,?,?)',
+        'INSERT INTO bookings (court_id,user_id,starts_at,ends_at,status,price_cents,discount_cents,checkin_code,recurring_group,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)',
         courtIds[courtIndex], player, start.toISOString(), end.toISOString(), 'confirmed',
-        courts[courtIndex][4], Math.round(courts[courtIndex][4] * 0.2), 'FAROL1', now,
+        price, discount, `FAR${String(courtIndex + 1)}${String(hour).padStart(2, '0')}`, recGroup, now,
       );
       if (dayOffset === 1) {
+        const net = price - discount;
+        const paidAmount = courtIndex === 0 ? Math.round(net * 0.5) : net;
         this.run(
           `INSERT INTO payments (booking_id,user_id,club_id,provider,amount_cents,installments,status,receipt_number,created_at,paid_at)
            VALUES (?,?,?,?,?,?,?,?,?,?)`,
-          bookingId, player, club, 'pix', Math.round(courts[courtIndex][4] * 0.8), 1, 'paid',
-          `SET-${String(bookingId).padStart(6, '0')}`, now, now,
+          bookingId, player, club, 'pix', paidAmount, 1, 'paid',
+          `RAL-${String(bookingId).padStart(6, '0')}`, now, now,
         );
       }
     }
@@ -197,7 +209,7 @@ export class DatabaseService {
     this.run(
       'INSERT INTO court_blocks (court_id,starts_at,ends_at,reason,created_at) VALUES (?,?,?,?,?)',
       courtIds[1], blockStart.toISOString(), new Date(blockStart.getTime() + 7_200_000).toISOString(),
-      'Troca da rede e nivelamento do saibro', now,
+      'Troca da rede e nivelamento do piso', now,
     );
   }
 }

@@ -1,14 +1,15 @@
 import {
   BadRequestException, Body, Controller, Get, HttpCode, Inject, Injectable,
-  Module, Post, Res, UnauthorizedException, UseGuards,
+  Module, Patch, Post, Req, Res, UnauthorizedException, UseGuards,
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsEmail, IsIn, IsOptional, IsString, MinLength } from 'class-validator';
 import type { Response } from 'express';
 import { DatabaseService } from '../common/db';
-import { hashPassword, newToken, tokenHash, verifyPassword } from '../common/crypto';
+import { hashPassword, newToken, tokenHash, validateImageDataUrl, verifyPassword } from '../common/crypto';
 import {
-  AuthGuard, CurrentUser, RateLimitGuard, clearSessionCookie, setSessionCookie, type SessionUser,
+  AuthGuard, CurrentUser, RateLimitGuard, SESSION_COOKIE, clearSessionCookie, cookieValue,
+  setSessionCookie, type AuthedRequest, type SessionUser,
 } from '../common/http';
 import { MailService } from '../common/mail';
 
@@ -18,6 +19,13 @@ export class RegisterDto {
   @IsString() @MinLength(8) password!: string;
   @IsIn(['owner', 'player']) role!: 'owner' | 'player';
   @IsOptional() @IsString() phone?: string;
+  @IsOptional() @IsString() avatar?: string | null;
+}
+
+export class ProfileDto {
+  @IsOptional() @IsString() @MinLength(2) name?: string;
+  @IsOptional() @IsString() phone?: string;
+  @IsOptional() @IsString() avatar?: string | null;
 }
 
 export class LoginDto {
@@ -32,6 +40,15 @@ export class RecoverDto {
 export class ResetDto {
   @IsString() token!: string;
   @IsString() @MinLength(8) password!: string;
+}
+
+function avatarOrNull(value: string | null | undefined): string | null {
+  if (value === undefined || value === null || value === '') return null;
+  try {
+    return validateImageDataUrl(value);
+  } catch (error) {
+    throw new BadRequestException(error instanceof Error ? error.message : 'Imagem inválida.');
+  }
 }
 
 @Injectable()
@@ -56,11 +73,15 @@ export class AuthService {
     if (this.store.one('SELECT id FROM users WHERE email = ?', email)) {
       throw new BadRequestException('Já existe uma conta com esse e-mail. Entre com ela.');
     }
+    const avatar = avatarOrNull(dto.avatar);
     const id = this.store.run(
-      'INSERT INTO users (name,email,password_hash,role,phone,created_at) VALUES (?,?,?,?,?,?)',
-      dto.name.trim(), email, hashPassword(dto.password), dto.role, dto.phone ?? '', new Date().toISOString(),
+      'INSERT INTO users (name,email,password_hash,role,phone,avatar,created_at) VALUES (?,?,?,?,?,?,?)',
+      dto.name.trim(), email, hashPassword(dto.password), dto.role, dto.phone ?? '', avatar, new Date().toISOString(),
     );
-    return { user: { id, name: dto.name.trim(), email, role: dto.role }, token: this.startSession(id) };
+    return {
+      user: { id, name: dto.name.trim(), email, role: dto.role, phone: dto.phone ?? '', avatar },
+      token: this.startSession(id),
+    };
   }
 
   login(dto: LoginDto): { user: SessionUser; token: string } {
@@ -71,8 +92,18 @@ export class AuthService {
     const user: SessionUser = {
       id: Number(row.id), name: String(row.name), email: String(row.email),
       role: row.role as SessionUser['role'],
+      phone: String(row.phone ?? ''),
+      avatar: row.avatar ? String(row.avatar) : null,
     };
     return { user, token: this.startSession(user.id) };
+  }
+
+  updateProfile(user: SessionUser, dto: ProfileDto): SessionUser {
+    const name = dto.name ? dto.name.trim() : user.name;
+    const phone = dto.phone !== undefined ? dto.phone.trim() : user.phone;
+    const avatar = dto.avatar === undefined ? user.avatar : avatarOrNull(dto.avatar);
+    this.store.run('UPDATE users SET name=?, phone=?, avatar=? WHERE id=?', name, phone, avatar, user.id);
+    return { ...user, name, phone, avatar };
   }
 
   logout(token: string | null): void {
@@ -81,7 +112,6 @@ export class AuthService {
 
   async recover(email: string): Promise<void> {
     const row = this.store.one('SELECT * FROM users WHERE email = ?', email.trim().toLowerCase());
-    // Sem SMTP a falha é visível para quem pediu; com SMTP, a resposta não revela se a conta existe.
     if (!this.mail.configured()) {
       throw new BadRequestException('O envio de e-mail não está configurado neste servidor (SMTP). Fale com o clube.');
     }
@@ -95,8 +125,8 @@ export class AuthService {
     const base = process.env.APP_URL ?? 'http://localhost:8787';
     await this.mail.send({
       to: String(row.email),
-      subject: 'Recupere sua senha da Setvia',
-      body: `Oi, ${String(row.name)}. Para criar uma senha nova, abra este endereço em até 1 hora:\n${base}/#redefinir=${token}\nSe não foi você, ignore este e-mail.`,
+      subject: 'Recuperação de senha — Ralbis',
+      body: `Olá, ${String(row.name)}. Para definir uma nova senha, abra este endereço em até 1 hora:\n${base}/#redefinir=${token}\nCaso não tenha solicitado, ignore esta mensagem.`,
     });
   }
 
@@ -105,7 +135,7 @@ export class AuthService {
       'SELECT * FROM password_resets WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?',
       tokenHash(dto.token), new Date().toISOString(),
     );
-    if (!row) throw new BadRequestException('Esse endereço de recuperação expirou. Peça um novo.');
+    if (!row) throw new BadRequestException('Esse link de recuperação expirou. Solicite um novo.');
     this.store.transaction(() => {
       this.store.run('UPDATE users SET password_hash = ? WHERE id = ?', hashPassword(dto.password), Number(row.user_id));
       this.store.run('UPDATE password_resets SET used_at = ? WHERE id = ?', new Date().toISOString(), Number(row.id));
@@ -142,7 +172,8 @@ export class AuthController {
   @HttpCode(200)
   @UseGuards(AuthGuard)
   @ApiOperation({ summary: 'Sair da conta' })
-  logout(@Res({ passthrough: true }) res: Response) {
+  logout(@Req() req: AuthedRequest, @Res({ passthrough: true }) res: Response) {
+    this.auth.logout(cookieValue(req, SESSION_COOKIE));
     clearSessionCookie(res);
     return { ok: true };
   }
@@ -154,19 +185,26 @@ export class AuthController {
     return { user };
   }
 
+  @Patch('profile')
+  @UseGuards(AuthGuard)
+  @ApiOperation({ summary: 'Atualizar nome, telefone e foto/avatar da conta' })
+  profile(@CurrentUser() user: SessionUser, @Body() dto: ProfileDto) {
+    return { user: this.auth.updateProfile(user, dto) };
+  }
+
   @Post('recover')
   @HttpCode(200)
   @UseGuards(RateLimitGuard)
-  @ApiOperation({ summary: 'Pedir e-mail para recuperar senha' })
+  @ApiOperation({ summary: 'Solicitar e-mail de recuperação de senha' })
   async recover(@Body() dto: RecoverDto) {
     await this.auth.recover(dto.email);
-    return { ok: true, message: 'Se esse e-mail tiver conta, o endereço de recuperação já está a caminho.' };
+    return { ok: true, message: 'Se o e-mail estiver cadastrado, o link de recuperação já está a caminho.' };
   }
 
   @Post('reset')
   @HttpCode(200)
   @UseGuards(RateLimitGuard)
-  @ApiOperation({ summary: 'Definir senha nova com o endereço do e-mail' })
+  @ApiOperation({ summary: 'Definir nova senha com o token do e-mail' })
   reset(@Body() dto: ResetDto) {
     this.auth.reset(dto);
     return { ok: true };

@@ -15,13 +15,13 @@ export async function createApp(): Promise<NestExpressApplication> {
   app.setGlobalPrefix('', { exclude: [] });
 
   const config = new DocumentBuilder()
-    .setTitle('Setvia API')
+    .setTitle('Ralbis API')
     .setDescription(
-      'Reserva de quadras e espaços esportivos para clubes: grade de horários ao vivo (SSE), ' +
-      'reserva recorrente, lista de espera, mensalistas, pagamentos (Mercado Pago, Stripe e Pix) ' +
-      'com webhook assinado e relatórios de ocupação e receita.',
+      'Reserva de quadras e espaços esportivos para clubes e arenas: grade do dia ao vivo (SSE), ' +
+      'reserva recorrente, remarcação, lista de espera, mensalistas, pagamentos (Mercado Pago, Stripe, Pix e confirmação manual) ' +
+      'com webhook assinado, recibos, check-in/no-show e relatórios de ocupação e receita.',
     )
-    .setVersion('1.0.0')
+    .setVersion('2.0.0')
     .addCookieAuth('setvia_session')
     .build();
   SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, config));
@@ -42,6 +42,6 @@ if (require.main === module) {
     const app = await createApp();
     const port = Number(process.env.PORT ?? 8787);
     await app.listen(port);
-    process.stdout.write(`Setvia no ar em http://localhost:${port} (API em /api, docs em /api/docs)\n`);
+    process.stdout.write(`Ralbis no ar em http://localhost:${port} (API em /api, docs em /api/docs)\n`);
   })();
 }

@@ -48,11 +48,11 @@ export class PlansService {
 
   subscribe(user: SessionUser, planId: number) {
     const plan = this.store.one('SELECT * FROM plans WHERE id=? AND active=1', planId);
-    if (!plan) throw new NotFoundException('Não encontrei esse plano.');
+    if (!plan) throw new NotFoundException('Plano não encontrado.');
     const existing = this.store.one(
       "SELECT id FROM subscriptions WHERE plan_id=? AND user_id=? AND status='active'", planId, user.id,
     );
-    if (existing) throw new BadRequestException('Você já é mensalista desse plano.');
+    if (existing) throw new BadRequestException('Assinatura já está ativa para este plano.');
     const now = new Date();
     const renews = new Date(now.getTime() + 30 * 86_400_000);
     const id = this.store.run(
@@ -64,7 +64,7 @@ export class PlansService {
 
   cancel(user: SessionUser, subscriptionId: number) {
     const row = this.store.one('SELECT id FROM subscriptions WHERE id=? AND user_id=?', subscriptionId, user.id);
-    if (!row) throw new NotFoundException('Não encontrei essa assinatura.');
+    if (!row) throw new NotFoundException('Assinatura não encontrada.');
     this.store.run("UPDATE subscriptions SET status='cancelled' WHERE id=?", subscriptionId);
     return { ok: true };
   }
@@ -86,13 +86,15 @@ export class PlansService {
   members(owner: SessionUser, clubId: number) {
     this.clubs.ownClub(owner.id, clubId);
     return this.store.all(
-      `SELECT s.id, s.status, s.renews_at, u.name, u.email, p.name AS plan_name
+      `SELECT s.id, s.status, s.renews_at, u.name, u.email, u.avatar, p.name AS plan_name
        FROM subscriptions s JOIN plans p ON p.id=s.plan_id JOIN users u ON u.id=s.user_id
        WHERE p.club_id=? ORDER BY u.name`,
       clubId,
     ).map((row) => ({
       id: Number(row.id), status: String(row.status), renewsAt: String(row.renews_at),
-      name: String(row.name), email: String(row.email), planName: String(row.plan_name),
+      name: String(row.name), email: String(row.email),
+      avatar: row.avatar ? String(row.avatar) : null,
+      planName: String(row.plan_name),
     }));
   }
 }

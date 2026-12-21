@@ -41,6 +41,7 @@ export class BlockDto {
 
 function imageOrNull(value: string | null | undefined): string | null {
   if (value === undefined || value === null || value === '') return null;
+  if (value.startsWith('/photos/')) return value;
   try {
     return validateImageDataUrl(value);
   } catch (error) {
@@ -94,7 +95,7 @@ export class ClubsService {
 
   ownClub(ownerId: number, clubId: number): Row {
     const row = this.store.one('SELECT * FROM clubs WHERE id = ? AND owner_id = ?', clubId, ownerId);
-    if (!row) throw new NotFoundException('Não encontrei esse clube na sua conta.');
+    if (!row) throw new NotFoundException('Clube não encontrado nesta conta.');
     return row;
   }
 
@@ -124,6 +125,7 @@ export class ClubsService {
       dto.priceHourCents, dto.openHour, dto.closeHour, dto.slotMinutes,
       imageOrNull(dto.photo), new Date().toISOString(),
     );
+    this.hub.publish({ clubId: dto.clubId, courtId: id, kind: 'court-created' });
     return courtView(this.store.one('SELECT * FROM courts WHERE id = ?', id) as Row);
   }
 
@@ -133,7 +135,7 @@ export class ClubsService {
        WHERE c.id = ? AND cl.owner_id = ?`,
       courtId, ownerId,
     );
-    if (!row) throw new NotFoundException('Não encontrei essa quadra na sua conta.');
+    if (!row) throw new NotFoundException('Quadra não encontrada nesta conta.');
     return row;
   }
 
@@ -151,9 +153,17 @@ export class ClubsService {
   }
 
   deactivateCourt(owner: SessionUser, courtId: number) {
-    this.ownCourt(owner.id, courtId);
+    const court = this.ownCourt(owner.id, courtId);
     this.store.run('UPDATE courts SET active = 0 WHERE id = ?', courtId);
+    this.hub.publish({ clubId: Number(court.club_id), courtId, kind: 'court-removed' });
     return { ok: true };
+  }
+
+  restoreCourt(owner: SessionUser, courtId: number) {
+    const court = this.ownCourt(owner.id, courtId);
+    this.store.run('UPDATE courts SET active = 1 WHERE id = ?', courtId);
+    this.hub.publish({ clubId: Number(court.club_id), courtId, kind: 'court-restored' });
+    return { ok: true, court: courtView(this.store.one('SELECT * FROM courts WHERE id = ?', courtId) as Row) };
   }
 
   createBlock(owner: SessionUser, courtId: number, dto: BlockDto) {
@@ -188,12 +198,13 @@ export class ClubsService {
 
   deleteBlock(owner: SessionUser, blockId: number) {
     const row = this.store.one(
-      `SELECT b.id FROM court_blocks b JOIN courts c ON c.id=b.court_id
+      `SELECT b.id, b.court_id, c.club_id FROM court_blocks b JOIN courts c ON c.id=b.court_id
        JOIN clubs cl ON cl.id=c.club_id WHERE b.id=? AND cl.owner_id=?`,
       blockId, owner.id,
     );
-    if (!row) throw new NotFoundException('Não encontrei esse bloqueio.');
+    if (!row) throw new NotFoundException('Bloqueio não encontrado.');
     this.store.run('DELETE FROM court_blocks WHERE id = ?', blockId);
+    this.hub.publish({ clubId: Number(row.club_id), courtId: Number(row.court_id), kind: 'unblocked' });
     return { ok: true };
   }
 }
@@ -262,6 +273,15 @@ export class ClubsController {
   @ApiOperation({ summary: 'Retirar uma quadra da grade' })
   deactivateCourt(@CurrentUser() user: SessionUser, @Param('id') id: string) {
     return this.clubs.deactivateCourt(user, Number(id));
+  }
+
+  @Post('courts/:id/restore')
+  @HttpCode(200)
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles('owner')
+  @ApiOperation({ summary: 'Reativar uma quadra retirada da grade' })
+  restoreCourt(@CurrentUser() user: SessionUser, @Param('id') id: string) {
+    return this.clubs.restoreCourt(user, Number(id));
   }
 
   @Post('courts/:id/blocks')
