@@ -1,5 +1,6 @@
 ---
-import '@fontsource-variable/karla';
+import '@fontsource-variable/mona-sans';
+import '@fontsource-variable/azeret-mono';
 import '../styles.css';
 import App from '../components/App';
 ---
@@ -8,9 +9,15 @@ import App from '../components/App';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Setvia — quadra e horário</title>
-    <meta name="description" content="Grade de horários ao vivo, reserva de quadras, mensalistas, pagamentos e relatórios para clubes e arenas esportivas." />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%236B4A08'/%3E%3Crect x='4' y='7' width='24' height='18' fill='none' stroke='%23FBF3DF' stroke-width='2'/%3E%3Cline x1='16' y1='7' x2='16' y2='25' stroke='%23FBF3DF' stroke-width='2'/%3E%3C/svg%3E" />
+    <title>Ralbis — grade de horários e reserva de quadras</title>
+    <meta name="description" content="Grade de horários ao vivo por quadra, reservas recorrentes, lista de espera, mensalistas, pagamentos com recibo e relatórios para clubes e arenas esportivas." />
+    <meta property="og:title" content="Ralbis — grade de horários e reserva de quadras" />
+    <meta property="og:description" content="Secretaria digital para clubes e arenas: grade por quadra em tempo real, remarcação, pagamentos parciais com recibo, check-in e relatórios." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/og-ralbis.png" />
+    <meta name="theme-color" content="#1E3D33" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
   </head>
   <body>
     <App client:load />

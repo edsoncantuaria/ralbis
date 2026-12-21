@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import { api, money, type Payment } from '../lib/api';
 import { t, type Lang } from '../lib/i18n';
 import { Modal, Segmented, Select } from './ui';
+import { Icon } from './Icons';
 
 export function PayModal({ lang, bookingId, subscriptionId, totalCents, onClose, toast, onPaid }: {
   lang: Lang;
@@ -51,7 +52,10 @@ export function PayModal({ lang, bookingId, subscriptionId, totalCents, onClose,
       {error && <div class="error-box" role="alert">{error}</div>}
       {!payment ? (
         <>
-          <p class="muted">{t(lang, 'total')}: <strong class="num">{money(totalCents, lang)}</strong></p>
+          <div class="summary-strip">
+            <span>{t(lang, 'total')}</span>
+            <strong class="num">{money(totalCents, lang)}</strong>
+          </div>
           <div class="field">
             <span class="field-label">{t(lang, 'percentNow')}</span>
             <Segmented value={percent} onChange={setPercent} options={[
@@ -62,29 +66,37 @@ export function PayModal({ lang, bookingId, subscriptionId, totalCents, onClose,
           <Select label={t(lang, 'installments')} value={installments} onChange={setInstallments}
             options={Array.from({ length: 12 }, (_, i) => ({
               value: String(i + 1),
-              label: `${i + 1}x de ${money(Math.round(amount / (i + 1)), lang)}`,
+              label: `${i + 1}x · ${money(Math.round(amount / (i + 1)), lang)}`,
             }))} />
           <div class="modal-actions">
-            <button class="btn" type="button" disabled={busy} onClick={create}>{t(lang, 'payNow')}</button>
+            <button class="btn lime" type="button" disabled={busy} onClick={create}>{t(lang, 'payNow')}</button>
             <button class="btn ghost" type="button" onClick={onClose}>{t(lang, 'cancelAction')}</button>
           </div>
         </>
       ) : (
         <>
-          <p>
+          <div class="summary-strip">
             <span class={`badge ${payment.status === 'paid' ? 'ok' : 'warn'}`}>
-              {payment.status === 'paid' ? `✓ ${t(lang, 'paymentPaid')}` : `◷ ${t(lang, 'paymentPending')}`}
-            </span>{' '}
-            <strong class="num">{money(payment.amountCents, lang)}</strong> · {payment.installments}x · {payment.provider}
-          </p>
+              {payment.status === 'paid' ? t(lang, 'paymentPaid') : t(lang, 'paymentPending')}
+            </span>
+            <strong class="num">{money(payment.amountCents, lang)} · {payment.installments}x · {payment.provider}</strong>
+          </div>
           {payment.pixPayload && (
             <>
               <div class="pix-box num">{payment.pixPayload}</div>
-              <button class="btn" type="button" onClick={copyPix}>{t(lang, 'pixCopy')}</button>
+              <button class="btn lime" type="button" onClick={copyPix}>
+                <Icon name="copy" size={15} />
+                {t(lang, 'pixCopy')}
+              </button>
             </>
           )}
           {payment.checkoutUrl && (
-            <p><a class="btn" href={payment.checkoutUrl} target="_blank" rel="noreferrer">{t(lang, 'openCheckout')}</a></p>
+            <p>
+              <a class="btn lime" href={payment.checkoutUrl} target="_blank" rel="noreferrer">
+                <Icon name="external" size={15} />
+                {t(lang, 'openCheckout')}
+              </a>
+            </p>
           )}
           {payment.receiptNumber && <p>{t(lang, 'receipt')}: <span class="code-chip">{payment.receiptNumber}</span></p>}
           <div class="modal-actions">

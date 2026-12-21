@@ -1,33 +1,79 @@
-export interface User { id: number; name: string; email: string; role: 'owner' | 'player' }
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+  role: 'owner' | 'player';
+  phone: string;
+  avatar: string | null;
+}
+
 export interface Club {
   id: number; ownerId: number; name: string; city: string; address: string;
   photo: string | null; logo: string | null; cancelFullRefundHours: number;
 }
+
 export interface Court {
   id: number; clubId: number; name: string; sport: string; surface: string;
   covered: boolean; priceHourCents: number; openHour: number; closeHour: number;
   slotMinutes: number; photo: string | null; active: boolean;
 }
+
+export interface Booking {
+  id: number; courtId: number; userId?: number; clubId?: number;
+  courtName?: string; clubName?: string; playerName?: string; playerAvatar?: string | null;
+  startsAt: string; endsAt: string; status: string; priceCents: number;
+  discountCents: number; totalCents: number; paidCents: number;
+  refundCents: number; remainingCents: number; checkinCode: string;
+  recurringGroup?: string | null;
+  cancelRefundPercent: number | null;
+}
+
 export interface Slot {
   startsAt: string; endsAt: string; label: string;
   status: 'free' | 'booked' | 'blocked' | 'past'; reason?: string; priceCents: number;
+  isRecurring?: boolean; isMember?: boolean; waitlistCount?: number;
+  booking?: Booking;
 }
-export interface Booking {
-  id: number; courtId: number; courtName?: string; clubName?: string; playerName?: string;
-  startsAt: string; endsAt: string; status: string; priceCents: number;
-  discountCents: number; totalCents: number; checkinCode: string;
-  cancelRefundPercent: number | null;
+
+export interface DayGrid {
+  clubId: number;
+  date: string;
+  courts: Court[];
+  hours: string[];
+  grid: Record<number, Slot[]>;
 }
+
 export interface Payment {
   id: number; bookingId: number | null; subscriptionId: number | null;
-  provider: string; amountCents: number; installments: number; status: string;
+  provider: string; amountCents: number; refundCents: number;
+  installments: number; status: string;
   checkoutUrl: string | null; pixPayload: string | null; receiptNumber: string | null;
   createdAt: string; paidAt: string | null;
+  payerName?: string; courtName?: string;
 }
+
+export interface ReceiptDetail extends Omit<Payment, 'courtName' | 'payerName'> {
+  clubName: string;
+  clubCity: string;
+  clubAddress: string;
+  payerName: string;
+  payerEmail: string;
+  courtName: string | null;
+  bookingStartsAt: string | null;
+  bookingEndsAt: string | null;
+  bookingStatus: string | null;
+  bookingTotalCents: number | null;
+  bookingPaidCents: number | null;
+  bookingRemainingCents: number | null;
+  amountLabel: string;
+  remainingLabel: string | null;
+}
+
 export interface Plan {
   id: number; clubId: number; name: string; priceMonthCents: number;
   discountPercent: number; includedHours: number; active: boolean;
 }
+
 export interface Subscription {
   id: number; planId: number; planName: string; clubName: string;
   priceMonthCents: number; discountPercent: number; includedHours: number;
@@ -46,7 +92,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   let data: unknown = {};
   try { data = text ? JSON.parse(text) : {}; } catch { data = {}; }
   if (!response.ok) {
-    const message = (data as { error?: string }).error ?? 'Não foi possível concluir. Tente de novo.';
+    const message = (data as { error?: string }).error ?? 'Não foi possível concluir. Tente novamente.';
     throw new ApiError(message);
   }
   return data as T;

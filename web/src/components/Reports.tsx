@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'preact/hooks';
 import { api, money, todayIso, type Club } from '../lib/api';
 import { t, type Lang } from '../lib/i18n';
 import { DateField, Select } from './ui';
+import { Icon } from './Icons';
 
 interface Report {
   from: string; to: string;
@@ -9,7 +10,13 @@ interface Report {
     courtId: number; courtName: string; bookings: number;
     bookedHours: number; availableHours: number; occupancyPercent: number;
   }>;
-  revenueCents: number; paidPayments: number; cancellations: number; activeMembers: number;
+  revenueCents: number;
+  openBalanceCents: number;
+  paidPayments: number;
+  cancellations: number;
+  noShows: number;
+  blockedToday: number;
+  activeMembers: number;
 }
 
 export function Reports({ lang }: { lang: Lang }) {
@@ -38,7 +45,21 @@ export function Reports({ lang }: { lang: Lang }) {
 
   return (
     <section class="panel">
-      <h2>{t(lang, 'reportsTitle')}</h2>
+      <div class="panel-head">
+        <h1>{t(lang, 'reportsTitle')}</h1>
+        {clubId && (
+          <div class="panel-actions">
+            <a class="btn lime small" href={`/api/reports/export.csv?clubId=${clubId}&from=${from}&to=${to}`}>
+              <Icon name="download" size={14} />
+              {t(lang, 'downloadCsv')}
+            </a>
+            <a class="btn ghost small" href={`/api/reports/backup.json?clubId=${clubId}`}>
+              <Icon name="download" size={14} />
+              {t(lang, 'downloadBackup')}
+            </a>
+          </div>
+        )}
+      </div>
       <div class="row">
         <Select label={t(lang, 'chooseClub')} value={String(clubId ?? '')}
           onChange={(value) => setClubId(Number(value))}
@@ -48,36 +69,56 @@ export function Reports({ lang }: { lang: Lang }) {
       </div>
       {report && (
         <>
-          <div class="stat-row">
-            <div class="stat"><strong class="num">{money(report.revenueCents, lang)}</strong><span>{t(lang, 'revenue')}</span></div>
-            <div class="stat"><strong class="num">{report.paidPayments}</strong><span>{t(lang, 'paymentPaid')}</span></div>
-            <div class="stat"><strong class="num">{report.cancellations}</strong><span>{t(lang, 'cancellations')}</span></div>
-            <div class="stat"><strong class="num">{report.activeMembers}</strong><span>{t(lang, 'activeMembers')}</span></div>
+          <div class="kpi-strip">
+            <div class="kpi-cell">
+              <strong class="num">{money(report.revenueCents, lang)}</strong>
+              <span>{t(lang, 'revenue')}</span>
+            </div>
+            <div class={report.openBalanceCents > 0 ? 'kpi-cell is-warn' : 'kpi-cell'}>
+              <strong class="num">{money(report.openBalanceCents, lang)}</strong>
+              <span>{t(lang, 'remainingBalance')}</span>
+            </div>
+            <div class={report.noShows > 0 ? 'kpi-cell is-err' : 'kpi-cell'}>
+              <strong class="num">{report.noShows}</strong>
+              <span>{t(lang, 'noShows')}</span>
+            </div>
+            <div class={report.blockedToday > 0 ? 'kpi-cell is-warn' : 'kpi-cell'}>
+              <strong class="num">{report.blockedToday}</strong>
+              <span>{t(lang, 'blockedTodayLabel')}</span>
+            </div>
+            <div class="kpi-cell">
+              <strong class="num">{report.activeMembers}</strong>
+              <span>{t(lang, 'activeMembers')}</span>
+            </div>
           </div>
-          <table class="data">
-            <thead>
-              <tr><th>{t(lang, 'chooseCourt')}</th><th>{t(lang, 'myBookings')}</th><th>{t(lang, 'occupancy')}</th><th /></tr>
-            </thead>
-            <tbody>
-              {report.perCourt.map((court) => (
-                <tr key={court.courtId}>
-                  <td><strong>{court.courtName}</strong></td>
-                  <td class="num">{court.bookings}</td>
-                  <td class="num">{court.bookedHours}h / {court.availableHours}h · {court.occupancyPercent.toLocaleString(lang === 'en' ? 'en-US' : 'pt-BR')}%</td>
-                  <td>
-                    <div class="occupancy-bar" aria-hidden="true">
-                      <i style={{ width: `${Math.min(100, court.occupancyPercent)}%` }} />
-                    </div>
-                  </td>
+          <div class="table-scroll">
+            <table class="data">
+              <thead>
+                <tr>
+                  <th>{t(lang, 'chooseCourt')}</th>
+                  <th>{t(lang, 'myBookings')}</th>
+                  <th>{t(lang, 'occupancy')}</th>
+                  <th />
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          <p style={{ marginTop: 16 }}>
-            <a class="btn" href={`/api/reports/export.csv?clubId=${clubId}&from=${from}&to=${to}`}>
-              {t(lang, 'downloadCsv')}
-            </a>
-          </p>
+              </thead>
+              <tbody>
+                {report.perCourt.map((court) => (
+                  <tr key={court.courtId}>
+                    <td><strong>{court.courtName}</strong></td>
+                    <td class="num">{court.bookings}</td>
+                    <td class="num">
+                      {court.bookedHours}h / {court.availableHours}h · {court.occupancyPercent.toLocaleString(lang === 'en' ? 'en-US' : 'pt-BR')}%
+                    </td>
+                    <td>
+                      <div class="occupancy-bar" aria-hidden="true">
+                        <i style={{ width: `${Math.min(100, court.occupancyPercent)}%` }} />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </>
       )}
     </section>
