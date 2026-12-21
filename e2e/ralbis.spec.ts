@@ -21,6 +21,9 @@ test('landing mostra foto real, prova interativa completa e FAQ próprio sem err
   await expect(page.getByRole('heading', { name: /Grade do dia ao vivo/ })).toBeVisible();
   await expect(page.locator('.hero-photo-frame img')).toBeVisible();
   await expect(page.locator('.slot-chip').first()).toBeVisible();
+  // Identidade da landing preservada: faixa superior verde-quadra escura
+  const topbarBg = await page.locator('.topbar').first().evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(topbarBg).toBe('rgb(30, 61, 51)');
   await noOverflow(page);
 
   // Prova interativa: escolher livre -> reservar -> pagar 50% -> recibo/saldo -> check-in
@@ -46,6 +49,15 @@ test('landing mostra foto real, prova interativa completa e FAQ próprio sem err
 test('jogador reserva na grade multi-quadra, paga Pix, vê recibo e remarca', async ({ page }) => {
   await login(page, 'jogador@ralbis.example', 'ralbis-jogador-2026');
   await expect(page.getByRole('heading', { name: 'Grade', exact: true })).toBeVisible();
+
+  // Prancheta clara: abas com ícone + rótulo, aba ativa, contexto do dia e sem contador na navegação
+  const deskbarBg = await page.locator('.deskbar').evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(deskbarBg).not.toBe('rgb(30, 61, 51)');
+  await expect(page.locator('.desk-tabs .desk-tab')).toHaveCount(4);
+  await expect(page.locator('.desk-tabs .desk-tab.active')).toHaveText(/Grade/);
+  await expect(page.locator('.desk-context')).toBeVisible();
+  await expect(page.locator('.desk-tabs .free-pill')).toHaveCount(0);
+
   await page.getByRole('button', { name: 'Amanhã' }).click();
   await page.waitForTimeout(500);
   await expect(page.locator('.day-matrix')).toBeVisible();
@@ -59,7 +71,7 @@ test('jogador reserva na grade multi-quadra, paga Pix, vê recibo e remarca', as
   await expect(page.locator('.pix-box')).toContainText('BR.GOV.BCB.PIX');
   await page.locator('.modal').last().getByRole('button', { name: 'Fechar', exact: true }).last().click();
 
-  await page.locator('.top-nav').getByRole('button', { name: 'Reservas', exact: true }).click();
+  await page.locator('.desk-tabs').getByRole('button', { name: 'Reservas', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Reservas', exact: true })).toBeVisible();
   await expect(page.locator('.code-chip').first()).toBeVisible();
 
@@ -96,7 +108,7 @@ test('dono vê clube, quadras com foto real, pagamentos, relatórios e backup JS
   await page.getByRole('tab', { name: 'Mensalistas' }).click();
   await expect(page.getByRole('heading', { name: 'Mensalistas', exact: true })).toBeVisible();
 
-  await page.locator('.top-nav').getByRole('button', { name: 'Relatórios' }).click();
+  await page.locator('.desk-tabs').getByRole('button', { name: 'Relatórios' }).click();
   await expect(page.getByRole('heading', { name: 'Ocupação e receita' })).toBeVisible();
   await expect(page.getByText('Baixar CSV')).toBeVisible();
   await expect(page.getByText('Exportar backup JSON')).toBeVisible();
@@ -159,7 +171,7 @@ test('mensalista e troca de idioma pt-BR / EN / ES', async ({ page }) => {
   await page.getByRole('button', { name: 'Idioma: Español' }).click();
   await page.getByRole('option', { name: 'Português' }).click();
   await page.getByRole('button', { name: 'Reservar horário' }).first().click();
-  await page.locator('.top-nav').getByRole('button', { name: 'Mensalistas' }).click();
+  await page.locator('.desk-tabs').getByRole('button', { name: 'Mensalistas' }).click();
   await expect(page.getByRole('heading', { name: 'Mensalistas', exact: true })).toBeVisible();
   await expect(page.getByText('Mensalista Farol')).toBeVisible();
   await noOverflow(page);
@@ -173,6 +185,11 @@ for (const width of [390, 768, 1366, 1440]) {
     await noOverflow(page);
     await login(page, 'jogador@ralbis.example', 'ralbis-jogador-2026');
     await expect(page.getByRole('heading', { name: 'Grade', exact: true })).toBeVisible();
+    if (width <= 800) {
+      // Prancheta móvel equivalente, sem contador
+      await expect(page.locator('.mobile-bottom-nav')).toBeVisible();
+      await expect(page.locator('.m-nav-btn.active')).toHaveText(/Grade/);
+    }
     await noOverflow(page);
   });
 }
