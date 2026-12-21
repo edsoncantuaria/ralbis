@@ -278,7 +278,8 @@ a:hover { text-decoration: underline; }
 .search-field { min-width: 210px; flex: 1; }
 .input-icon-wrap { position: relative; display: flex; align-items: center; }
 .input-icon-wrap .icon-box { position: absolute; left: 11px; color: var(--ink-muted); pointer-events: none; }
-.input-icon-wrap input { padding-left: 34px; }
+.field .input-icon-wrap input[type="text"] { padding-left: 36px; }
+.slot-td .tip-wrap { display: block; width: 100%; }
 
 /* ---------- Multi-Court Day Grid (Desktop) ---------- */
 .day-matrix-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
@@ -651,6 +652,9 @@ table.data tr:last-child td { border-bottom: 0; }
   .brand-tag { display: none; }
   .toast { bottom: 72px; right: 12px; left: 12px; }
   .court-item { flex-wrap: wrap; }
+  .filter-bar .field { width: 100%; }
+  .filter-bar .segmented { width: 100%; }
+  .filter-bar .seg { flex: 1; padding: 0 6px; font-size: 0.78rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

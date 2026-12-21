@@ -43,7 +43,7 @@ export function Admin({ lang, toast }: {
   const [tab, setTab] = useState<'club' | 'courts' | 'bookings' | 'payments' | 'plans'>('club');
   const [error, setError] = useState<string | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
-  const courts = useCourts(clubId);
+  const courts = useCourts(clubId, refreshTick);
   const club = clubs.find((item) => item.id === clubId) ?? null;
 
   const load = useCallback(async () => {

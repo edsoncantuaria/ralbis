@@ -17,13 +17,13 @@ export function useClubs() {
   return clubs;
 }
 
-export function useCourts(clubId: number | null) {
+export function useCourts(clubId: number | null, refreshTick = 0) {
   const [courts, setCourts] = useState<Court[]>([]);
   useEffect(() => {
     if (!clubId) { setCourts([]); return; }
     api<{ courts: Court[] }>(`/api/courts?clubId=${clubId}`)
       .then((data) => setCourts(data.courts)).catch(() => setCourts([]));
-  }, [clubId]);
+  }, [clubId, refreshTick]);
   return courts;
 }
 
