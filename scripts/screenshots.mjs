@@ -79,7 +79,7 @@ await shot(['capturas/grade-390.png', 'capturas-depois/sistema-390.png'], 390, 8
 // Reservas + Recibo 1440
 await shot(['capturas-depois/reservas-recibo-1440.png'], 1440, 900, async (page) => {
   await login(page, 'jogador@ralbis.example', 'ralbis-jogador-2026');
-  await page.locator('.top-nav').getByRole('button', { name: 'Reservas', exact: true }).click();
+  await page.locator('.desk-tabs').getByRole('button', { name: 'Reservas', exact: true }).click();
   await page.waitForTimeout(500);
   await page.getByRole('button', { name: 'Ver recibo' }).first().click();
   await page.waitForTimeout(400);
@@ -100,7 +100,7 @@ await shot(['capturas/clube-390.png', 'capturas-depois/clube-390.png'], 390, 844
 // Relatórios 1440 e 390
 await shot(['capturas/relatorios-1440.png', 'capturas-depois/relatorios-1440.png', 'docs/assets/relatorios-1440.png'], 1440, 900, async (page) => {
   await login(page, 'dono@ralbis.example', 'ralbis-dono-2026');
-  await page.locator('.top-nav').getByRole('button', { name: 'Relatórios' }).click();
+  await page.locator('.desk-tabs').getByRole('button', { name: 'Relatórios' }).click();
   await page.waitForTimeout(500);
 });
 await shot(['capturas/relatorios-390.png'], 390, 844, async (page) => {
@@ -112,7 +112,7 @@ await shot(['capturas/relatorios-390.png'], 390, 844, async (page) => {
 // Mensalistas 1440
 await shot(['capturas-depois/mensalistas-1440.png'], 1440, 900, async (page) => {
   await login(page, 'jogador@ralbis.example', 'ralbis-jogador-2026');
-  await page.locator('.top-nav').getByRole('button', { name: 'Mensalistas' }).click();
+  await page.locator('.desk-tabs').getByRole('button', { name: 'Mensalistas' }).click();
   await page.waitForTimeout(400);
 });
 

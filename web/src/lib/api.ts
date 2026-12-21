@@ -110,6 +110,13 @@ export function dateLabel(iso: string, lang: string): string {
   });
 }
 
+export function dayLabel(iso: string, lang: string): string {
+  const locale = lang === 'en' ? 'en-US' : lang === 'es' ? 'es-ES' : 'pt-BR';
+  return new Date(`${iso}T12:00:00`).toLocaleDateString(locale, {
+    weekday: 'short', day: '2-digit', month: '2-digit',
+  });
+}
+
 export function todayIso(offsetDays = 0): string {
   const date = new Date();
   date.setDate(date.getDate() + offsetDays);

@@ -23,6 +23,7 @@ export default function App() {
   const [resetToken, setResetToken] = useState<string | undefined>(undefined);
   const [toastMessage, setToastMessage] = useState<ToastState | null>(null);
   const [pick, setPick] = useState<SlotPick | null>(null);
+  const [gradeContext, setGradeContext] = useState<{ day: string; club: string } | null>(null);
 
   const toast = useCallback((message: string, action?: { label: string; run: () => void }) => {
     setToastMessage({ message, actionLabel: action?.label, action: action?.run });
@@ -96,38 +97,50 @@ export default function App() {
 
   return (
     <div class="app-shell">
-      <header class="topbar">
-        <div class="topbar-inner">
-          <button type="button" class="brand-btn" onClick={() => setView('landing')}>
+      <header class="deskbar">
+        <div class="deskbar-inner">
+          <button type="button" class="desk-brand" onClick={() => setView('landing')}>
             <BrandMark size={26} />
             <strong>{t(lang, 'brand')}</strong>
           </button>
 
-          <nav class="top-nav desktop-only" aria-label={t(lang, 'navGrid')}>
+          <nav class="desk-tabs desktop-only" aria-label={t(lang, 'navGrid')}>
             {visibleNav.map((item) => (
               <button key={item.view} type="button"
-                class={view === item.view ? 'top-nav-link active' : 'top-nav-link'}
+                class={view === item.view ? 'desk-tab active' : 'desk-tab'}
                 aria-current={view === item.view ? 'page' : undefined}
                 onClick={() => setView(item.view)}>
-                {item.label}
+                <Icon name={item.icon} size={15} />
+                <span>{item.label}</span>
               </button>
             ))}
           </nav>
+
+          {view === 'grade' && gradeContext && (
+            <p class="desk-context" aria-label={`${t(lang, 'chooseDay')}: ${gradeContext.day}`}>
+              <Icon name="calendar-clock" size={14} />
+              <strong class="num">{gradeContext.day}</strong>
+              <span class="desk-context-club">{gradeContext.club}</span>
+            </p>
+          )}
 
           <div class="spacer" />
           <LanguagePicker lang={lang} onLang={setLang} />
 
           {user ? (
-            <div class="top-user">
+            <div class="desk-user">
               <button type="button" class="user-pill" onClick={() => setView('account')} aria-label={t(lang, 'accountTitle')}>
                 <Avatar name={user.name} src={user.avatar} size={28} />
                 <span class="user-name desktop-only">{user.name}</span>
               </button>
-              <button class="btn top-ghost small desktop-only" type="button" onClick={signOut}>{t(lang, 'signOut')}</button>
+              <button class="btn desk-ghost small desktop-only" type="button" onClick={signOut}>
+                <Icon name="log-out" size={15} />
+                <span>{t(lang, 'signOut')}</span>
+              </button>
             </div>
           ) : (
             <div class="top-actions">
-              <button class="btn top-ghost small" type="button" onClick={() => setAuth('login')}>{t(lang, 'signIn')}</button>
+              <button class="btn desk-ghost small" type="button" onClick={() => setAuth('login')}>{t(lang, 'signIn')}</button>
               <button class="btn lime small" type="button" onClick={() => setAuth('register')}>{t(lang, 'signUp')}</button>
             </div>
           )}
@@ -137,7 +150,7 @@ export default function App() {
       <main class="app-main">
         {view === 'grade' && (
           <Grade lang={lang} user={user} toast={toast} requireAuth={requireAuth}
-            goMine={() => setView('mine')} initial={pick} />
+            goMine={() => setView('mine')} initial={pick} onContext={setGradeContext} />
         )}
         {view === 'mine' && user && <Mine lang={lang} toast={toast} />}
         {view === 'plans' && (

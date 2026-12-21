@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import {
-  api, dateLabel, money, todayIso,
+  api, dateLabel, dayLabel, money, todayIso,
   type Booking, type Club, type Court, type DayGrid, type Slot, type User,
 } from '../lib/api';
 import { t, type Lang } from '../lib/i18n';
@@ -54,13 +54,14 @@ function slotStatusText(lang: Lang, slot: Slot): string {
   return t(lang, 'past');
 }
 
-export function Grade({ lang, user, toast, requireAuth, goMine, initial }: {
+export function Grade({ lang, user, toast, requireAuth, goMine, initial, onContext }: {
   lang: Lang;
   user: User | null;
   toast: (message: string, action?: { label: string; run: () => void }) => void;
   requireAuth: () => void;
   goMine: () => void;
   initial?: SlotPick | null;
+  onContext?: (context: { day: string; club: string }) => void;
 }) {
   const clubs = useClubs();
   const [clubId, setClubId] = useState<number | null>(initial?.clubId ?? null);
@@ -86,6 +87,12 @@ export function Grade({ lang, user, toast, requireAuth, goMine, initial }: {
   const reload = useCallback(() => setTick((v) => v + 1), []);
 
   useEffect(() => { if (!clubId && clubs[0]) setClubId(clubs[0].id); }, [clubs, clubId]);
+
+  // Contexto do dia/quadra para a faixa de prancheta (sem contador)
+  useEffect(() => {
+    if (!onContext) return;
+    onContext({ day: dayLabel(date, lang), club: clubs.find((item) => item.id === clubId)?.name ?? '' });
+  }, [clubs, clubId, date, lang, onContext]);
 
   useEffect(() => {
     if (!clubId) { setDayData(null); return; }
