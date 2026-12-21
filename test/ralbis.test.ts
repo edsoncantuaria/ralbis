@@ -26,8 +26,8 @@ describe('regras puras', () => {
 
   it('Pix copia e cola tem CRC válido e valor certo', () => {
     const payload = pixPayload({
-      key: 'quadras@setvia.example', receiverName: 'Arena Farol', receiverCity: 'Niterói',
-      amountCents: 9000, txid: 'SETVIA7',
+      key: 'quadras@ralbis.example', receiverName: 'Arena Farol', receiverCity: 'Niterói',
+      amountCents: 9000, txid: 'RALBIS7',
     });
     expect(payload).toContain('BR.GOV.BCB.PIX');
     expect(payload).toContain('540590.00');
@@ -46,9 +46,7 @@ describe('regras puras', () => {
   });
 });
 
-// ---------- integração HTTP com dublês de pagamento e SMTP ----------
-
-const dbPath = '/tmp/setvia-test.db';
+const dbPath = '/tmp/ralbis-test.db';
 let base = '';
 let appClose: () => Promise<void> = async () => undefined;
 let doubleServer: Server;
@@ -153,6 +151,8 @@ let clubId = 0;
 let bookingId = 0;
 let checkinCode = '';
 
+const VALID_PNG = `data:image/png;base64,${Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 1]).toString('base64')}`;
+
 function tomorrowAt(hour: number, plusDays = 1): { startsAt: string; endsAt: string } {
   const start = new Date();
   start.setDate(start.getDate() + plusDays);
@@ -169,7 +169,7 @@ beforeAll(async () => {
   process.env.DATABASE_PATH = dbPath;
   process.env.SEED_DEMO = '1';
   process.env.PAYMENT_PROVIDER = 'pix';
-  process.env.PIX_KEY = 'quadras@setvia.example';
+  process.env.PIX_KEY = 'quadras@ralbis.example';
   process.env.PIX_RECEIVER_NAME = 'ARENA FAROL';
   process.env.PIX_RECEIVER_CITY = 'NITEROI';
   process.env.PIX_WEBHOOK_SECRET = 'pix-secret';
@@ -181,7 +181,7 @@ beforeAll(async () => {
   process.env.MERCADOPAGO_WEBHOOK_SECRET = 'mp-secret';
   process.env.SMTP_HOST = '127.0.0.1';
   process.env.SMTP_PORT = String(smtpPort);
-  process.env.SMTP_FROM = 'Setvia <oi@setvia.example>';
+  process.env.SMTP_FROM = 'Ralbis <oi@ralbis.example>';
   process.env.APP_URL = 'http://127.0.0.1';
   const { createApp } = await import('../src/server/main');
   const app = await createApp();
@@ -200,12 +200,12 @@ afterAll(async () => {
 describe('fluxo completo do clube e do jogador', () => {
   it('dono e jogador entram; papel errado é barrado', async () => {
     const login = await owner.call('/api/auth/login', {
-      method: 'POST', body: JSON.stringify({ email: 'dono@setvia.example', password: 'setvia-dono-2026' }),
+      method: 'POST', body: JSON.stringify({ email: 'dono@ralbis.example', password: 'ralbis-dono-2026' }),
     });
     expect(login.status).toBe(200);
     expect(owner.cookie).toContain('setvia_session=');
     const playerLogin = await player.call('/api/auth/login', {
-      method: 'POST', body: JSON.stringify({ email: 'jogador@setvia.example', password: 'setvia-jogador-2026' }),
+      method: 'POST', body: JSON.stringify({ email: 'jogador@ralbis.example', password: 'ralbis-jogador-2026' }),
     });
     expect(playerLogin.status).toBe(200);
     const forbidden = await player.call('/api/clubs/mine');
@@ -218,19 +218,22 @@ describe('fluxo completo do clube e do jogador', () => {
     expect(courtId).toBeGreaterThan(0);
   });
 
-  it('grade mostra livre, reservado e manutenção', async () => {
-    const date = tomorrowAt(0).startsAt.slice(0, 10);
+  it('grade por quadra e grade multi-quadra do dia mostram livre, reservado e manutenção', async () => {
     const local = new Date();
     local.setDate(local.getDate() + 1);
     const localDate = `${local.getFullYear()}-${String(local.getMonth() + 1).padStart(2, '0')}-${String(local.getDate()).padStart(2, '0')}`;
-    expect(date).toBeTruthy();
     const grade = await player.call(`/api/availability?courtId=${courtId}&date=${localDate}`);
     const slots = grade.data.slots as Array<{ status: string }>;
     expect(slots.some((slot) => slot.status === 'free')).toBe(true);
     expect(slots.some((slot) => slot.status === 'booked')).toBe(true);
+
+    const dayGrid = await owner.call(`/api/availability/day?clubId=${clubId}&date=${localDate}`);
+    expect(dayGrid.status).toBe(200);
+    expect((dayGrid.data.courts as unknown[]).length).toBe(3);
+    expect((dayGrid.data.hours as unknown[]).length).toBeGreaterThan(10);
   });
 
-  it('reserva com desconto de mensalista e trava de conflito', async () => {
+  it('reserva com desconto de mensalista, trava de conflito e remarcação', async () => {
     const slot = tomorrowAt(19, 2);
     const created = await player.call('/api/bookings', {
       method: 'POST', body: JSON.stringify({ courtId, ...slot }),
@@ -240,15 +243,35 @@ describe('fluxo completo do clube e do jogador', () => {
     bookingId = Number(booking.id);
     checkinCode = String(booking.checkinCode);
     expect(Number(booking.discountCents)).toBeGreaterThan(0);
+
     const rivalRegister = await rival.call('/api/auth/register', {
       method: 'POST',
-      body: JSON.stringify({ name: 'Bia Rival', email: 'bia@exemplo.com', password: 'bia-senha-2026', role: 'player' }),
+      body: JSON.stringify({
+        name: 'Bia Rival', email: 'bia@exemplo.com', password: 'bia-senha-2026', role: 'player', avatar: VALID_PNG,
+      }),
     });
     expect(rivalRegister.status).toBe(201);
+    expect((rivalRegister.data.user as { avatar: string }).avatar).toBe(VALID_PNG);
+
     const conflict = await rival.call('/api/bookings', {
       method: 'POST', body: JSON.stringify({ courtId, ...slot }),
     });
     expect(conflict.status).toBe(400);
+
+    // Remarcação move a reserva e libera o horário antigo
+    const newSlot = tomorrowAt(17, 2);
+    const rescheduled = await player.call(`/api/bookings/${bookingId}/reschedule`, {
+      method: 'POST', body: JSON.stringify({ courtId, ...newSlot }),
+    });
+    expect(rescheduled.status).toBe(200);
+    expect((rescheduled.data.booking as { startsAt: string }).startsAt).toBe(newSlot.startsAt);
+
+    // Volta para o horário original para testar waitlist + cancelamento
+    const back = await player.call(`/api/bookings/${bookingId}/reschedule`, {
+      method: 'POST', body: JSON.stringify({ courtId, ...slot }),
+    });
+    expect(back.status).toBe(200);
+
     const wait = await rival.call('/api/waitlist', {
       method: 'POST', body: JSON.stringify({ courtId, ...slot }),
     });
@@ -256,7 +279,7 @@ describe('fluxo completo do clube e do jogador', () => {
     expect(wait.data.position).toBe(1);
   });
 
-  it('pagamento Pix parcial, webhook assinado e recibo', async () => {
+  it('pagamento Pix parcial, webhook assinado, recibo com saldo e isolamento', async () => {
     const payment = await player.call('/api/payments', {
       method: 'POST', body: JSON.stringify({ bookingId, percentNow: 50, installments: 3 }),
     });
@@ -273,10 +296,32 @@ describe('fluxo completo do clube e do jogador', () => {
       method: 'POST', body, headers: { 'x-signature': signature },
     });
     expect(ok.status).toBe(200);
+
     const receipt = await player.call(`/api/payments/${paymentId}/receipt`);
     const receiptData = receipt.data.receipt as Record<string, unknown>;
     expect(receiptData.status).toBe('paid');
-    expect(String(receiptData.receiptNumber)).toMatch(/^SET-/);
+    expect(String(receiptData.receiptNumber)).toMatch(/^RAL-/);
+    expect(Number(receiptData.bookingRemainingCents)).toBeGreaterThan(0);
+
+    // Isolamento: outro jogador não acessa recibo alheio
+    const leak = await rival.call(`/api/payments/${paymentId}/receipt`);
+    expect(leak.status).toBe(404);
+  });
+
+  it('provedor sem chave falha visível e recebimento manual na recepção continua', async () => {
+    const savedPixKey = process.env.PIX_KEY;
+    delete process.env.PIX_KEY;
+    const failPay = await player.call('/api/payments', {
+      method: 'POST', body: JSON.stringify({ bookingId, percentNow: 50, installments: 1 }),
+    });
+    expect(failPay.status).toBe(503);
+    process.env.PIX_KEY = savedPixKey;
+
+    const manual = await owner.call('/api/payments/manual', {
+      method: 'POST', body: JSON.stringify({ bookingId, amountCents: 1000, method: 'cash' }),
+    });
+    expect(manual.status).toBe(201);
+    expect((manual.data.payment as { status: string }).status).toBe('paid');
   });
 
   it('Stripe e Mercado Pago criam checkout e webhook baixa', async () => {
@@ -341,7 +386,7 @@ describe('fluxo completo do clube e do jogador', () => {
     expect(promoted?.status).toBe('confirmed');
   });
 
-  it('check-in pelo código, bloqueio de manutenção e foto inválida', async () => {
+  it('check-in pelo código, no-show, bloqueio de manutenção e foto inválida', async () => {
     const slot = tomorrowAt(21, 2);
     const created = await player.call('/api/bookings', {
       method: 'POST', body: JSON.stringify({ courtId, ...slot }),
@@ -356,6 +401,16 @@ describe('fluxo completo do clube e do jogador', () => {
     });
     expect(right.status).toBe(200);
     expect(checkinCode).toBeTruthy();
+
+    // No-show em outra reserva
+    const nsSlot = tomorrowAt(15, 3);
+    const nsCreated = await player.call('/api/bookings', {
+      method: 'POST', body: JSON.stringify({ courtId, ...nsSlot }),
+    });
+    const nsId = Number((nsCreated.data.bookings as Array<{ id: number }>)[0].id);
+    const nsRes = await owner.call(`/api/bookings/${nsId}/no-show`, { method: 'POST' });
+    expect(nsRes.status).toBe(200);
+    expect((nsRes.data.booking as { status: string }).status).toBe('no_show');
 
     const block = await owner.call(`/api/courts/${courtId}/blocks`, {
       method: 'POST',
@@ -378,7 +433,7 @@ describe('fluxo completo do clube e do jogador', () => {
     expect(fakePhoto.status).toBe(400);
   });
 
-  it('plano, assinatura, relatório e CSV', async () => {
+  it('plano, assinatura, relatório, CSV e backup JSON isolado', async () => {
     const plan = await owner.call('/api/plans', {
       method: 'POST',
       body: JSON.stringify({ clubId, name: 'Mensalista Ouro', priceMonthCents: 34900, discountPercent: 30, includedHours: 12 }),
@@ -395,19 +450,53 @@ describe('fluxo completo do clube e do jogador', () => {
     const report = await owner.call(`/api/reports/summary?clubId=${clubId}&from=${from}&to=${to}`);
     const data = report.data.report as Record<string, unknown>;
     expect(Number(data.revenueCents)).toBeGreaterThan(0);
+    expect(Number(data.noShows)).toBeGreaterThanOrEqual(1);
     expect((data.perCourt as unknown[]).length).toBe(3);
+
     const csv = await owner.call(`/api/reports/export.csv?clubId=${clubId}&from=${from}&to=${to}`);
     expect(csv.text).toContain('ocupacao_percentual');
-    expect(csv.text).toContain('receita_centavos');
+    expect(csv.text).toContain('no_shows');
+
+    const backup = await owner.call(`/api/reports/backup.json?clubId=${clubId}`);
+    expect(backup.status).toBe(200);
+    expect(backup.data.product).toBe('Ralbis');
+    expect((backup.data.courts as unknown[]).length).toBe(3);
+  });
+
+  it('jornada sistêmica em dado criado do zero com isolamento entre clubes', async () => {
+    const clubOwner2 = client();
+    const reg2 = await clubOwner2.call('/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({ name: 'Carla Clube', email: 'carla@clube2.example', password: 'clube2-senha-2026', role: 'owner' }),
+    });
+    expect(reg2.status).toBe(201);
+    const newClub = await clubOwner2.call('/api/clubs', {
+      method: 'POST',
+      body: JSON.stringify({ name: 'Clube Brisa', city: 'Santos', address: 'Av. Praia, 50', photo: VALID_PNG }),
+    });
+    expect(newClub.status).toBe(201);
+    const club2Id = Number((newClub.data.club as { id: number }).id);
+    const newCourt = await clubOwner2.call('/api/courts', {
+      method: 'POST',
+      body: JSON.stringify({
+        clubId: club2Id, name: 'Quadra Brisa 1', sport: 'Beach Tennis', surface: 'Areia',
+        covered: false, priceHourCents: 11000, openHour: 7, closeHour: 22, slotMinutes: 60, photo: VALID_PNG,
+      }),
+    });
+    expect(newCourt.status).toBe(201);
+
+    // Dono 1 não acessa relatório nem backup do Clube 2
+    const leakBackup = await owner.call(`/api/reports/backup.json?clubId=${club2Id}`);
+    expect(leakBackup.status).toBe(404);
   });
 
   it('recuperação envia e-mail pelo SMTP e a fila entrega', async () => {
     const recover = await player.call('/api/auth/recover', {
-      method: 'POST', body: JSON.stringify({ email: 'jogador@setvia.example' }),
+      method: 'POST', body: JSON.stringify({ email: 'jogador@ralbis.example' }),
     });
     expect(recover.status).toBe(200);
     await new Promise((resolve) => setTimeout(resolve, 400));
-    expect(receivedMail.join('')).toContain('Recupere sua senha');
+    expect(receivedMail.join('')).toContain('Recupera');
     const queue = await owner.call('/api/notifications/queue');
     expect(queue.status).toBe(200);
     expect(queue.data.smtpConfigured).toBe(true);
@@ -425,6 +514,6 @@ describe('fluxo completo do clube e do jogador', () => {
     expect(docs.status).toBe(200);
     const openapi = await fetch(`${base}/api/docs-json`);
     const spec = (await openapi.json()) as { paths: Record<string, unknown> };
-    expect(Object.keys(spec.paths).length).toBeGreaterThan(15);
+    expect(Object.keys(spec.paths).length).toBeGreaterThan(20);
   });
 });

@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { api, type User } from '../lib/api';
 import { t, type Lang } from '../lib/i18n';
-import { Field, Modal, Segmented } from './ui';
+import { Field, FileField, Modal, Segmented } from './ui';
 
 type Mode = 'login' | 'register' | 'recover' | 'reset';
 
@@ -18,6 +18,7 @@ export function AuthModal({ lang, initial, resetToken, onClose, onDone, toast }:
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [phone, setPhone] = useState('');
+  const [avatar, setAvatar] = useState<string | null>(null);
   const [role, setRole] = useState<'player' | 'owner'>('player');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -29,7 +30,7 @@ export function AuthModal({ lang, initial, resetToken, onClose, onDone, toast }:
     try {
       if (mode === 'register') {
         const data = await api<{ user: User }>('/api/auth/register', {
-          method: 'POST', body: JSON.stringify({ name, email, password, phone, role }),
+          method: 'POST', body: JSON.stringify({ name, email, password, phone, role, avatar }),
         });
         onDone(data.user);
       } else if (mode === 'login') {
@@ -72,7 +73,7 @@ export function AuthModal({ lang, initial, resetToken, onClose, onDone, toast }:
                 onInput={(e) => setName((e.target as HTMLInputElement).value)} />
             </Field>
             <div class="field">
-              <span class="field-label">{t(lang, 'tagline')}</span>
+              <span class="field-label">{t(lang, 'accountRole')}</span>
               <Segmented value={role} onChange={setRole} options={[
                 { value: 'player', label: t(lang, 'iAmPlayer') },
                 { value: 'owner', label: t(lang, 'iAmOwner') },
@@ -82,6 +83,7 @@ export function AuthModal({ lang, initial, resetToken, onClose, onDone, toast }:
               <input value={phone} autocomplete="tel"
                 onInput={(e) => setPhone((e.target as HTMLInputElement).value)} />
             </Field>
+            <FileField lang={lang} label={t(lang, 'accountPhoto')} value={avatar} onChange={setAvatar} />
           </>
         )}
         {mode !== 'reset' && (
@@ -98,7 +100,7 @@ export function AuthModal({ lang, initial, resetToken, onClose, onDone, toast }:
           </Field>
         )}
         <div class="modal-actions">
-          <button class="btn" type="submit" disabled={busy}>
+          <button class="btn lime" type="submit" disabled={busy}>
             {mode === 'register' ? t(lang, 'signUp')
               : mode === 'recover' ? t(lang, 'recover')
                 : mode === 'reset' ? t(lang, 'savePassword') : t(lang, 'signIn')}

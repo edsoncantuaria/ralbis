@@ -1,0 +1,15 @@
+{
+  "name": "Ralbis — Reserva de Quadras",
+  "short_name": "Ralbis",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#E8ECE9",
+  "theme_color": "#1E3D33",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

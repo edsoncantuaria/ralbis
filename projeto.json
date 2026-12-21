@@ -1,1 +1,38 @@
-{"anti_padrao":["hero em 2 colunas","grade de cards iguais","inbox 3 colunas","sidebar padrão","pastel dominante","trio clonado"],"campo":"ocre profundo matiz 45 na landing e app neutro denso com ocre e creme contidos","descricao":"Reserva de quadras e espaços esportivos para clubes: grade de horários ao vivo, mensalistas, pagamentos e relatórios.","fontes":["Karla"],"forma":"quadra vista de cima na landing: campo ocre profundo com linhas creme em largura total como estrutura e rede no meio como divisor entre jogador e clube, grade de horários de hoje em faixa creme deitada sobre a quadra, raio 6-8 sem pílula","layout":"Forma: quadra vista de cima na landing, campo ocre profundo com linhas creme em largura total e rede central dividindo jogador reserva / clube gerencia, grade ao vivo em faixa creme sobre a quadra, raio 6-8; Navegação: faixa de horários fixa no pé que vira barra inferior no celular, tela principal é a grade de horários da quadra, cabeçalho do app em faixa ocre profundo com linhas de quadra; Anti-padrão: hero em 2 colunas, grade de cards iguais, inbox 3 colunas, sidebar padrão, pastel dominante, trio clonado; Campo: ocre profundo matiz 45 na landing e app neutro denso com ocre e creme contidos; reserva de quadras para clubes em Astro+Preact com NestJS e SSE, foto de clube e quadra no cadastro; animação-assinatura: horário livre acende em sequência na grade e a bola cruza a rede na landing, reduced-motion estático","navegacao":"faixa de horários fixa no pé que vira barra inferior no celular; tela principal é a grade de horários da quadra","nome":"Setvia","paleta":["#6B4A08 campo-ocre-profundo","#4A3205 campo-profundo","#FBF3DF creme","#EDEAE1 app-fundo","#FAF8F2 superficie","#211A0E tinta","#5F5644 tinta-secundaria","#8A5F0A acento-ocre","#4E6B1E livre-oliva-quadra","#96500A aviso-ocre-queimado","#8C3B12 reservado-ferrugem","#57534A manutencao-grafite-riscado"],"slug":"setvia"}
+{
+  "nome": "Ralbis",
+  "nome_anterior": "Setvia",
+  "slug": "ralbis",
+  "descricao": "Reserva de quadras e espaços esportivos para clubes e arenas: grade do dia ao vivo por quadra, mensalistas, lista de espera, pagamentos, recibos, remarcação, check-in e relatórios.",
+  "layout": "Secretaria do clube e prancheta de horários: landing editorial assimétrica com foto real de quadra em uso em moldura reta, grade ao vivo e prova interativa do fluxo completo (reservar → pagar parcial → recibo/saldo → check-in; ocupado → lista de espera); app focado na grade do dia com quadras em colunas (desktop) × horários em linhas e detalhe/recibo em drawer lateral sob demanda (celular: seletor de quadra + lista do dia).",
+  "fontes": [
+    "Mona Sans Variable (peso máx 600, títulos e interface, @fontsource-variable/mona-sans)",
+    "Azeret Mono Variable (tabular para horários, preços, ocupação, códigos de check-in e recibos, @fontsource-variable/azeret-mono)"
+  ],
+  "campo": "Cinza-esverdeado frio #E8ECE9 no trabalho, superfície #FAFBF9, faixa superior verde-quadra profundo contido #1E3D33 só na navegação/cabeçalho e fechamento, tinta #1B2420, acento lima contido #C4E538 com texto escuro #15241D (e #4B6B00 em foco/link sobre claro), verde #1E6B45 só livre/pago/confirmado, âmbar #9A6008 espera/parcial, vermelho #B42318 cancelado/no-show/erro, azul #1D5B8C informação/recorrente.",
+  "forma": "Grade estrutural de quadras × horários em linhas retas, células de estado com marcador de borda lateral 2px, drawer de detalhe/recibo com borda reta e raio máx 6px, sem sombra decorativa, sem desenho artesanal de quadra; ícone Volleyball (lucide-static) em selo quadrado verde-quadra #1E3D33 com traço lima #C4E538.",
+  "navegacao": "Faixa superior fina verde-quadra #1E3D33 no desktop (largura total para as colunas de quadras) com destinos em texto sem numeração/contador (Grade, Reservas, Mensalistas, Clube, Relatórios, Conta conforme papel), filtros e colunas recolhíveis com estado persistido e tooltip próprio; barra inferior fixa no celular.",
+  "movimento": "Célula da grade acende em foco e drawer de detalhe/recibo desliza da borda direita (transform/opacity, 220ms ease-out); na prova interativa da landing o horário avança entre livre → reservado → pagamento parcial → check-in; estático em prefers-reduced-motion.",
+  "paleta": [
+    "#E8ECE9 campo-trabalho",
+    "#FAFBF9 superficie",
+    "#1E3D33 faixa-verde-quadra",
+    "#15241D tinta-sobre-lima",
+    "#1B2420 tinta",
+    "#526058 tinta-secundaria",
+    "#C4E538 acento-lima",
+    "#4B6B00 foco-lima-escuro",
+    "#1E6B45 livre-pago-confirmado",
+    "#9A6008 espera-parcial",
+    "#B42318 cancelado-noshow-erro",
+    "#1D5B8C info-recorrente"
+  ],
+  "anti_padrao": [
+    "campo ocre/marrom saturado",
+    "quadra desenhada em SVG no lugar de foto",
+    "navegação inferior centrada no desktop",
+    "morphicons",
+    "cards SaaS clarinhos repetidos",
+    "hero centralizado com gradiente ou glassmorphism",
+    "controles nativos de navegador (select/checkbox/radio/date/alert/details/title)"
+  ]
+}

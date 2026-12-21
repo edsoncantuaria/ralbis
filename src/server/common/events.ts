@@ -4,7 +4,18 @@ import { Subject } from 'rxjs';
 export interface AvailabilityEvent {
   clubId: number;
   courtId: number;
-  kind: 'booked' | 'cancelled' | 'blocked' | 'waitlist-promoted';
+  kind:
+    | 'booked'
+    | 'cancelled'
+    | 'rescheduled'
+    | 'blocked'
+    | 'unblocked'
+    | 'checked-in'
+    | 'no-show'
+    | 'waitlist-promoted'
+    | 'court-created'
+    | 'court-removed'
+    | 'court-restored';
   at: string;
 }
 

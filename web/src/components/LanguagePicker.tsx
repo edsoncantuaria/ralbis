@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { langNames, type Lang } from '../lib/i18n';
-import { StateChevron } from './ui';
+import { Icon } from './Icons';
 import brFlag from '../assets/flags/br.svg';
 import usFlag from '../assets/flags/us.svg';
 import esFlag from '../assets/flags/es.svg';
@@ -39,7 +39,7 @@ export function LanguagePicker({ lang, onLang }: {
         onClick={() => setOpen((v) => !v)}>
         <img class="lang-flag" src={current.flag} alt="" width={20} height={15} />
         <span class="lang-code">{current.code}</span>
-        <StateChevron open={open} />
+        <Icon name="chevron-down" size={14} className={open ? 'chev-open' : 'chev-closed'} />
       </button>
       {open && (
         <ul class="lang-list" role="listbox" aria-label={label}>
@@ -51,7 +51,9 @@ export function LanguagePicker({ lang, onLang }: {
                 onClick={() => { onLang(option.value); setOpen(false); }}>
                 <img class="lang-flag" src={option.flag} alt="" width={20} height={15} />
                 <span class="lang-code">{option.code}</span>
-                <span class="lang-check" aria-hidden="true">{option.value === lang ? '✓' : ''}</span>
+                <span class="lang-check" aria-hidden="true">
+                  {option.value === lang ? <Icon name="check" size={14} /> : null}
+                </span>
               </button>
             </li>
           ))}
