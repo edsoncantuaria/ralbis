@@ -36,7 +36,7 @@ export interface PixInput {
 export function pixPayload(input: PixInput): string {
   const merchant = field('00', 'BR.GOV.BCB.PIX') + field('01', input.key);
   const amount = (input.amountCents / 100).toFixed(2);
-  const txid = input.txid.replace(/[^A-Za-z0-9]/g, '').slice(0, 25) || 'SETVIA';
+  const txid = input.txid.replace(/[^A-Za-z0-9]/g, '').slice(0, 25) || 'RALBIS';
   const body =
     field('00', '01') +
     field('26', merchant) +
@@ -44,7 +44,7 @@ export function pixPayload(input: PixInput): string {
     field('53', '986') +
     field('54', amount) +
     field('58', 'BR') +
-    field('59', clean(input.receiverName, 25) || 'SETVIA') +
+    field('59', clean(input.receiverName, 25) || 'RALBIS') +
     field('60', clean(input.receiverCity, 15) || 'BRASIL') +
     field('62', field('05', txid)) +
     '6304';

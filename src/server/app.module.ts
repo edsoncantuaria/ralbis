@@ -26,7 +26,7 @@ export class HealthController {
   @Get('health')
   @ApiOperation({ summary: 'O serviço está de pé' })
   health() {
-    return { ok: true, service: 'setvia' };
+    return { ok: true, service: 'ralbis' };
   }
 }
 
